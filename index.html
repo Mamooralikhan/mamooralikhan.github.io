@@ -142,6 +142,25 @@ strong { font-weight: 700; }
 }
 
 /* =============================================
+   NEWS BANNER (TEMPORARY: BREAD-IGC highlight, Dec 2026)
+   Remove this block together with the banner in the masthead.
+   ============================================= */
+.news-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  margin-top: 24px; padding: 20px 28px;
+  background: var(--ink); color: var(--paper); text-align: left;
+}
+.news-banner:hover { color: var(--paper); background: #222222; }
+.news-tag { display: block; font-size: 0.65rem; color: #bbbbbb; margin-bottom: 6px; }
+.news-banner .news-head { display: block; font-size: clamp(1.6rem, 3.5vw, 2.6rem); line-height: 1; color: var(--paper); }
+.news-sub { display: block; font-size: 0.65rem; color: #bbbbbb; margin-top: 8px; }
+.news-cta { font-size: 0.7rem; border: 1px solid var(--paper); padding: 10px 16px; white-space: nowrap; transition: all 0.2s; }
+.news-banner:hover .news-cta { background: var(--paper); color: var(--ink); }
+@media (max-width: 768px) {
+  .news-banner { flex-direction: column; align-items: flex-start; padding: 18px 20px; gap: 16px; }
+}
+
+/* =============================================
    FRONT PAGE (HERO)
    ============================================= */
 .front-page {
@@ -386,6 +405,15 @@ footer {
       <a href="#affiliations" class="nav-item">Affiliations</a>
       <a href="#credentials" class="nav-item">Credentials</a>
     </nav>
+    <!-- TEMPORARY HIGHLIGHT (added Dec 2026): BREAD-IGC course banner. Remove this <a> block and the NEWS BANNER CSS block when no longer new; the permanent entry stays in section 09. -->
+    <a class="news-banner" href="https://credsverse.com/credentials/df172d8b-7f79-4da3-a83a-be54fb391048?preview=1" target="_blank">
+      <span>
+        <span class="news-tag mono">New &middot; Issued Dec 2026</span>
+        <span class="news-head headline-font">BREAD-IGC Virtual PhD-Level Course on Political Economy 2026</span>
+        <span class="news-sub mono">International Growth Centre</span>
+      </span>
+      <span class="news-cta mono">Verify credential &rarr;</span>
+    </a>
   </header>
 
   <section id="home" class="front-page">
