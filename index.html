@@ -137,7 +137,8 @@ strong { font-weight: 700; }
   .nav-row { flex-wrap: wrap; }
   .nav-item { flex: 1 1 50%; text-align: center; border-bottom: var(--rule-thin); }
   .nav-item:nth-child(even) { border-right: none; }
-  .nav-item:nth-last-child(-n+2) { border-bottom: none; }
+  .nav-item:last-child,
+  .nav-item:nth-last-child(2):nth-child(odd) { border-bottom: none; }
 }
 
 /* =============================================
@@ -383,6 +384,7 @@ footer {
       <a href="#research" class="nav-item">Research</a>
       <a href="#tools" class="nav-item">AI Methods</a>
       <a href="#affiliations" class="nav-item">Affiliations</a>
+      <a href="#credentials" class="nav-item">Credentials</a>
     </nav>
   </header>
 
@@ -912,6 +914,20 @@ footer {
         <h3 class="headline-font">Research Associate</h3>
         <span class="exp-org" style="display:block; margin-bottom:12px;">Stanford University</span>
         <p style="margin:0;">Provided research and data support for projects led by Dr. Saad Gulzar, contributing to political economy research in Pakistan with a focus on legislative behavior and public service delivery.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="credentials">
+    <div class="section-label"><span>Record: Training &amp; Credentials</span> <span>09</span></div>
+
+    <div class="aff-grid">
+      <div class="aff-card">
+        <div class="mono" style="font-size:0.65rem; color:var(--ink-faint); margin-bottom:8px;">Sept to Nov 2026</div>
+        <h3 class="headline-font">Political Economy</h3>
+        <span class="exp-org" style="display:block; margin-bottom:12px;">BREAD-IGC Virtual PhD-Level Course</span>
+        <p style="margin:0 0 12px 0;">A twelve-week PhD-level course from the International Growth Centre (IGC) and BREAD, taught by development economists from LSE, Harvard, UC Berkeley, Yale, Stanford, Princeton and the University of Chicago. Topics: institutions and historical persistence, state capacity, political agency, bureaucracy and implementation, political selection, conflict and fragility, crime, autocracy, and media and accountability.</p>
+        <a href="https://credsverse.com/credentials/df172d8b-7f79-4da3-a83a-be54fb391048?preview=1" target="_blank" class="mono" style="font-size:0.65rem; text-decoration:underline;">Verify credential</a>
       </div>
     </div>
   </section>
