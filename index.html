@@ -14,7 +14,8 @@
       #sky is its sky and #land its ground. The script at the bottom draws it and moves it as you scroll.
     - One window (#win) stays in place and the text (#text) runs through it.
     - Background is plain text. Every other section is a shelf of covers with one rule: a click on a
-      cover shows its text below the shelf. Scrolling only scrolls, it never opens anything.
+      cover shows its text right below it, and the two are one piece, like a folder and its tab.
+      Scrolling only scrolls, it never opens anything.
     - Each <article class="book"> is one cover. To add one, copy an article and change it:
       data-yr or data-tag is the small line on the cover, data-at the place, data-link its address,
       data-when the dates, data-short a shorter name for the cover. The first in a shelf opens first.
@@ -24,7 +25,7 @@
   @property --soft { syntax: "<color>"; inherits: true; initial-value: #d6cbb5; }
   @property --mark { syntax: "<color>"; inherits: true; initial-value: #f5b07a; }
   @property --line { syntax: "<color>"; inherits: true; initial-value: rgba(248, 236, 212, .3); }
-  @property --fill { syntax: "<color>"; inherits: true; initial-value: rgba(140, 186, 214, .14); }
+  @property --fill { syntax: "<color>"; inherits: true; initial-value: rgba(140, 186, 214, .16); }
   @property --over { syntax: "<color>"; inherits: true; initial-value: rgba(150, 195, 220, .1); }
   :root {
     --read: "Alegreya", "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
@@ -42,7 +43,7 @@
   a:focus-visible, button:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
   [tabindex="-1"]:focus { outline: none; }
   /* night is the starting point, .day changes the colours, and the change fades */
-  .day { --ink: #162834; --soft: #3b4e57; --mark: #8f3520; --line: rgba(22, 40, 52, .24); --fill: rgba(255, 255, 255, .56); --over: rgba(255, 255, 255, .34); }
+  .day { --ink: #162834; --soft: #3b4e57; --mark: #8f3520; --line: rgba(22, 40, 52, .24); --fill: rgba(255, 255, 255, .72); --over: rgba(255, 255, 255, .34); }
 
   /* ---- the picture ---- */
   .stage { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; overflow: hidden; pointer-events: none; }
@@ -91,7 +92,7 @@
   .steps li::before { content: counter(s); position: absolute; left: 0; font: 700 1.1rem/1.44 var(--say); color: var(--mark); }
   .cmd { font: 600 1rem/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 
-  /* ---- the shelf: covers stand on it, the text of the open one is below ---- */
+  /* ---- the shelf: covers stand on it. The open one and its text below are one surface ---- */
   .books { --gap: .7rem; display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); column-gap: var(--gap); overflow: hidden; overflow: clip; }
   .book, .book h3 { display: contents; }
   /* a cover rises by the margin above it and grows by the same amount below, so the shelf never moves */
@@ -105,10 +106,12 @@
   .cover:active { background: var(--fill); }
   .open .cover { margin-top: 0; padding-bottom: 1.3rem; background: var(--fill); box-shadow: inset 5px 0 0 var(--mark); }
   .open .cover .cue { text-decoration: none; color: var(--soft); font-weight: 400; }
-  .page { display: none; order: 1; grid-column: 1 / -1; padding: 1.5rem 0 .4rem 1.15rem; } .open .page { display: block; animation: come .3s ease-out; }
+  .open .cover::after { left: 100%; width: var(--gap); } .open.last .cover::after { display: none; } /* the shelf line breaks only under the open cover */
+  .page { display: none; position: relative; z-index: 1; grid-column: 1 / -1; margin-bottom: .9rem; padding: 1.4rem 1.6rem 1.6rem 1.15rem; border-radius: 0 0 10px 10px; background: var(--fill); } .open .page { display: block; animation: come .3s ease-out; }
+  .short .page { border-top-right-radius: 10px; } /* a row with an empty place at its right end */
   @keyframes come { from { opacity: 0; } }
   .page > .main { margin-top: .9rem; }
-  .twin .open .page { display: grid; grid-template-columns: 16.1rem minmax(0, 43rem); column-gap: 2.4rem; align-items: start; } .twin .page > .main { margin-top: 0; }
+  .twin .open .page { display: grid; grid-template-columns: 16.1rem minmax(0, 47rem); column-gap: 2.4rem; align-items: start; } .twin .page > .main { margin-top: -.15rem; }
   .still * { transition: none !important; } .still .page { animation: none !important; }
 
   /* ---- last screen ---- */
@@ -131,7 +134,7 @@
     #win { height: 70vh; height: 70svh; border-radius: 20px; }
     .bar { font-size: min(1.02rem, 3.95vw); padding: .75rem .7rem .4rem; } .bar .more { display: none; } .bar div { gap: 0; flex: 1; justify-content: space-between; } .bar a { padding: .3rem .55em; }
     #text { padding: 1.1rem 1.1rem 3rem; } h2 { font-size: 1.75rem; } .main, .top > div { font-size: 1.14rem; } .sec + .sec { margin-top: 2.6rem; }
-    .books { --gap: .5rem; } .cover { padding: .7rem .2rem .55rem .75rem; font-size: .98rem; } .open .cover { padding-bottom: 1.15rem; } .yr, .cue { font-size: .94rem; } .cue { padding-top: .5rem; } .page { padding-left: .2rem; }
+    .books { --gap: .5rem; } .cover { padding: .7rem .2rem .55rem .75rem; font-size: .98rem; } .open .cover { padding-bottom: 1.15rem; } .yr, .cue { font-size: .94rem; } .cue { padding-top: .5rem; } .page { padding: 1.1rem .9rem 1.2rem .85rem; }
     #contact .in > .base { font-size: 1rem; column-gap: 1rem; justify-content: space-between; }
   }
   /* a phone held sideways: the window takes nearly the whole height */
@@ -151,7 +154,7 @@
     #view { overflow: visible; -webkit-mask-image: none; mask-image: none; } #text { transform: none !important; padding: 0 !important; }
     .books { display: block; overflow: visible; } .book, .book h3 { display: block; } .book + .book { margin-top: 1.6rem; }
     .cover, .open .cover { display: block; margin: 0; padding: 0; background: none; box-shadow: none; break-after: avoid; } .cover::after { display: none; } .yr { margin-right: .6rem; }
-    .page, .open .page { display: block !important; padding: .3rem 0 0; } .page > .main { margin-top: .5rem; } #contact { margin-top: 2.5rem; }
+    .page, .open .page { display: block !important; margin: 0; padding: .3rem 0 0; background: none; } .page > .main, .twin .page > .main { margin-top: .5rem; } #contact { margin-top: 2.5rem; }
   }
 </style>
 <!-- without JavaScript there is no picture and nothing to click, so all the text is simply shown -->
@@ -698,20 +701,27 @@ const SHELVES = [...document.querySelectorAll(".books")].map(box => {
 function mark(s) {
   s.books.forEach((b, i) => { const on = i === s.at; b.it.classList.toggle("open", on); b.cover.setAttribute("aria-expanded", String(on)); b.cue.textContent = on ? "Shown below" : "Read more"; });
 }
-/* all covers in one row where they fit, otherwise three or two in a row. If a long word is wider than its cover, the names on that shelf get a little smaller */
+/* all covers in one row where they fit, otherwise three or two in a row, and a text always opens right under the row its cover
+   stands in. If a long word is wider than its cover, the names on that shelf get a little smaller */
 function arrange() {
   const u = rem(), least = view.clientHeight < 22 * u ? 6.4 : 8.8; /* a phone held sideways has little height, so there one row counts for more */
   SHELVES.forEach(s => {
-    const n = s.books.length, w = s.box.clientWidth, set = (k, v) => s.box.style.setProperty(k, v);
-    set("--cols", w / n >= least * u ? n : w / 3 >= 5.8 * u ? 3 : 2); s.box.classList.toggle("twin", w >= 40 * u); set("--fit", 1);
+    const n = s.books.length, w = s.box.clientWidth, cols = w / n >= least * u ? n : w / 3 >= 5.8 * u ? 3 : 2, set = (k, v) => s.box.style.setProperty(k, v);
+    set("--cols", cols); s.box.classList.toggle("twin", w >= 40 * u); set("--fit", 1);
+    s.books.forEach((b, i) => { const row = Math.floor(i / cols); b.cover.style.order = 2 * row; b.page.style.order = 2 * row + 1; b.it.classList.toggle("last", i % cols === cols - 1); b.it.classList.toggle("short", (row + 1) * cols > n); });
     const tight = Math.max(...s.books.map(b => { const e = b.cover.querySelector(".name"); return e.scrollWidth / e.clientWidth; })); if (tight > 1) set("--fit", Math.max(.8, .99 / tight).toFixed(3));
   });
 }
-/* the one rule: a click on a cover shows its text. If the text would be out of sight, the shelf slides up to make room */
+/* the one rule: a click on a cover shows its text. The cover stays where it is on the screen, also when a text above it
+   closes. If the text would be out of sight, the shelf slides up to make room */
 function open(s, i) {
-  if (i !== s.at) { s.at = i; mark(s); reach(); follow(); wake(); }
-  const v = view.getBoundingClientRect(), p = s.books[i].page.getBoundingClientRect(), u = rem();
-  if (s.box.getBoundingClientRect().top >= Math.max(v.top, 0) + 4 && p.top + Math.min(p.height, 9 * u) <= Math.min(v.bottom, innerHeight)) return;
+  const { cover, page } = s.books[i], top = () => cover.getBoundingClientRect().top;
+  if (i !== s.at) {
+    const was = top(); s.at = i; mark(s); reach(); follow();
+    const off = top() - was; if (Math.abs(off) > .5) { scrollBy({ top: off, behavior: "instant" }); follow(); } wake();
+  }
+  const v = view.getBoundingClientRect(), p = page.getBoundingClientRect(), u = rem();
+  if (top() - parseFloat(getComputedStyle(cover).marginTop) >= Math.max(v.top, 0) + 4 && p.top + Math.min(p.height, 9 * u) <= Math.min(v.bottom, innerHeight)) return;
   /* the heading goes to the top. On a very small screen the covers alone can fill the window, then it slides on until the text shows */
   const text0 = p.top - text.getBoundingClientRect().top, to = Math.max(PLACES.find(q => q.id === s.id).at, text0 + Math.min(p.height, 9 * u, .6 * v.height) + 1.6 * u - v.height);
   scrollTo({ top: Math.ceil(M.y0 + Math.min(to, M.over)), behavior: calm.matches ? "instant" : "smooth" });
