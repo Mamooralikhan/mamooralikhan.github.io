@@ -49,6 +49,7 @@
   .stage canvas { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; display: block; }
   #sky { z-index: 0; } #land { z-index: 2; }
   .stage canvas.air { left: -2px; width: calc(100% + 4px); height: calc(100% + 2px); }
+  .stage .snow { position: absolute; left: 0; bottom: 0; width: 100%; background: linear-gradient(90deg, #f5f4ec, #f7f5ed 40%, #f8f6ef); } /* the colours of the drawn snow it continues */
   .stage canvas.veil { left: -2px; top: 45%; width: calc(100% + 4px); height: 45%; }
 
   /* ---- first screen ---- */
@@ -137,6 +138,7 @@
   @media (max-height: 30rem) {
     #win { top: 2vh; height: 90vh; height: 90svh; } .bar { padding-top: .5rem; padding-bottom: .2rem; font-size: 1rem; } #text { padding-top: .9rem; } h2 { font-size: 1.5rem; }
     .sec .books { margin-top: .4rem; } .cover { padding: .55rem .5rem .45rem .8rem; font-size: 1rem; } .open .cover { padding-bottom: 1.05rem; } .yr, .cue { font-size: .94rem; } .cue { padding-top: .4rem; } .page { padding-top: .9rem; }
+    #contact .in { padding-top: .7rem; padding-bottom: .2rem; } #contact h2 { font-size: 1.9rem; } .mail { font-size: 1.25rem; margin-top: .2rem; } #contact .links { margin-top: .3rem; font-size: 1.05rem; } #contact .in > .base { font-size: .95rem; line-height: 1.3; }
   }
   @media (max-height: 30rem) and (min-width: 44.01rem) { .hero { padding-top: .7rem; padding-bottom: .9rem; } h1 { margin-top: .8rem; } .who > .face { margin-top: 1.2rem; } .foot { padding-top: 1rem; } }
 
@@ -775,6 +777,12 @@ function measure() {
   const vh = $("sky").clientHeight, vw = $("sky").clientWidth, stick = parseFloat(getComputedStyle(win).top), box = win.getBoundingClientRect(), u = rem();
   M = { vh, vw, stick, y0: run.getBoundingClientRect().top + scrollY - stick, over: 0, near: .3 * view.clientHeight, w: box.width, h: win.offsetHeight, left: box.left, end: 0 }; reach();
   M.zoom = clamp((1 - (stick + M.h) / vh) / .706 + .01, .4, .68); /* the spire and the dome stay clear of the window */
+  /* the last screen shows the whole campus, 1590 units wide. Where that makes it small (phones, upright tablets) it is
+     lifted into the space between the links and the last line, and the snow goes on below it */
+  const foot = $("contact").querySelector(".in").getBoundingClientRect().bottom - vh, from = $("contact").querySelector(".links").getBoundingClientRect().bottom - foot, till = $("contact").querySelector(".base").getBoundingClientRect().top - foot;
+  M.last = Math.min(.82, vw / ((vh + 2) / H) / 1590); const kl = M.last * (vh + 2) / H;
+  M.lift = M.last < .82 ? Math.max(0, vh + 2 - 92 * kl - till + .38 * Math.max(0, till - from - 614 * kl)) : 0;
+  M.disc = Math.max(.6, M.last / .82); M.under = M.last < .82 ? from + 66 * .8 * M.disc * (vh + 2) / H + 14 : 0; /* the size of the sun there, and how low it must be to clear the links */
   M.start = clamp((vh - document.querySelector(".hero .links").getBoundingClientRect().bottom - scrollY - 14) / (vh * .54), .58, .9);
   requestAnimationFrame(() => body.classList.remove("still"));
 }
@@ -787,7 +795,7 @@ function draw() {
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(art.land, 0, 0); x.restore(); x.globalCompositeOperation = "source-atop";
     const g = x.createLinearGradient(1500, 0, 3300, 0), c = hex("#2a3a4c"); g.addColorStop(0, css(c, 0)); g.addColorStop(1, css(c, .8)); x.fillStyle = g; x.fillRect(0, 0, LAND_W, H);
   });
-  $("sky").replaceChildren(art.air, art.stars, art.early, art.late); $("land").replaceChildren(art.veil, art.land, art.dusk);
+  $("sky").replaceChildren(art.air, art.stars, art.early, art.late); art.snow = el("div", "snow"); $("land").replaceChildren(art.veil, art.snow, art.land, art.dusk);
   art.soft = { land: soften(art.land, .2, 20), dusk: soften(art.dusk, .2, 20), early: sheet(SUN, SUN, x => drawSun(x, false, true), .35), late: sheet(SUN, SUN, x => drawSun(x, true, true), .35) };
 }
 function drawStars() {
@@ -812,21 +820,22 @@ function drawLens(s) {
   const x = lens.getContext("2d"), Q = art.soft, z = SUN * s.ks, pic = (i, a, ...at) => { if (a > .002) { x.globalAlpha = a; x.drawImage(i, ...at); } };
   x.setTransform(d, 0, 0, d, -left * d, -top * d); x.globalAlpha = 1; x.fillStyle = column(x, art.tones, 0, vh * .84); x.fillRect(left, top, w, h);
   pic(Q.early, s.early, s.sx - z / 2, s.sy - z / 2, z, z); pic(Q.late, s.late, s.sx - z / 2, s.sy - z / 2, z, z);
-  pic(Q.land, s.dark < .998 ? 1 : 0, -s.left * s.k, vh + 2 - s.k * H, LAND_W * s.k, H * s.k); pic(Q.dusk, s.dark, -s.left * s.k, vh + 2 - s.k * H, LAND_W * s.k, H * s.k);
+  pic(Q.land, s.dark < .998 ? 1 : 0, -s.left * s.k, s.ground, LAND_W * s.k, H * s.k); pic(Q.dusk, s.dark, -s.left * s.k, s.ground, LAND_W * s.k, H * s.k);
   x.globalAlpha = 1; x.fillStyle = css(mix(hex("#0c1d2b"), hex("#fffdf7"), lit), lerp(.64, .7, lit)); x.fillRect(left, top, w, h);
 }
-const STOPS = [[460, LIB_AT], [700, 4446], [820, 4420], [1330, 4150], [1700, 4140]];
+const STOPS = [[460, LIB_AT], [700, 4446], [820, 4420], [1330, 4150], [1590, 4108], [1700, 4140]];
 function place() {
   const y = now, { vh, vw, y0 } = M, [end, noon, last] = M.span, full = (vh + 2) / H, p = frames([[0, 0], [y0, .1], [noon - .3 * vh, .46], [noon - .04 * vh, .6], [last, .94], [end, 1]], y), travel = clamp((y - .3 * vh) / Math.max(1, end - .6 * vh));
-  const zoom = Math.max(lerp(M.start, M.zoom, smooth(0, vh, y)) + (.82 - M.zoom) * smooth(end - .6 * vh, end, y), vw / full / 4400), k = zoom * full, s = vw / k;
+  const near = smooth(end - .6 * vh, end, y), zoom = Math.max(lerp(M.start, M.zoom, smooth(0, vh, y)) + (M.last - M.zoom) * near, vw / full / 4400), k = zoom * full, s = vw / k, lift = M.lift * near, ground = vh + 2 - lift - k * H;
   const left = lerp(Math.max(s / 2, 640), Math.min(LAND_W - s / 2, frames(STOPS, s)), travel) - s / 2;
-  const dark = 1 - smooth(.36, .58, p), ks = full * .8, sx = vw * (vw < 700 ? .84 : .955), sy = vh * frames([[0, .7], [.06, .86], [.46, .85], [.62, .5], [1, .13]], p), late = smooth(.52, .72, p), early = 1 - smooth(.72, .86, p);
+  const dark = 1 - smooth(.36, .58, p), ks = full * .8 * lerp(1, M.disc, near), sx = vw * (vw < 700 ? .84 : .955), high = vh * frames([[0, .7], [.06, .86], [.46, .85], [.62, .5], [1, .13]], p), sy = lerp(high, Math.max(high, M.under), near), late = smooth(.52, .72, p), early = 1 - smooth(.72, .86, p);
   if (day !== p > .52) { day = p > .52; win.classList.toggle("day", day); }
   paintAir(p); show(art.stars, 1 - smooth(.2, .46, p)); show(art.late, late); show(art.early, early);
   show(art.dusk, dark); put(art.land, "visibility", dark > .998 ? "hidden" : "visible"); show(art.veil, smooth(M.end - 1.25 * vh, M.end - .9 * vh, scrollY));
-  art.land.style.transform = art.dusk.style.transform = `translate3d(${-left * k}px,${vh + 2 - k * H}px,0) scale(${k / unit})`;
+  put(art.snow, "height", lift > 0 ? Math.ceil(lift + 4) + "px" : "0px");
+  art.land.style.transform = art.dusk.style.transform = `translate3d(${-left * k}px,${ground}px,0) scale(${k / unit})`;
   art.early.style.transform = art.late.style.transform = `translate3d(${sx - SUN / 2 * ks}px,${sy - SUN / 2 * ks}px,0) scale(${ks / unit})`;
-  drawLens({ k, left, sx, sy, ks, dark, late, early });
+  drawLens({ k, left, ground, sx, sy, ks, dark, late, early });
 }
 let now = 0, moving = false, before = 0;
 function glide(t) {
