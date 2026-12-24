@@ -10,11 +10,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,600;1,400&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <!--
   How this page is put together
-    - One long picture (Peshawar on the left, Indiana on the right) stays behind the page.
-    - .view blocks are gaps where the picture shows. data-from and data-to say how much
-      of the journey passes while that gap is on screen (0 = Peshawar, 1 = Indiana).
-    - .sheet blocks hold the text. Each is a layer of ground with a hill-shaped edge.
-    - The script at the bottom draws the picture and moves it as you scroll.
+    - One long picture, Peshawar on the left and Indiana on the right, stays on screen all the way.
+      #sky is behind the text and #land is in front of it, so the text rises from behind the hills.
+    - Each .sec block holds text. "day" marks the ones read after sunrise, in dark ink.
+    - The script at the bottom draws the picture and moves it as you scroll. The sunrise always
+      falls in the gap between Experience and Research, however long the text becomes.
 -->
 <style>
   :root {
@@ -24,9 +24,10 @@
     --side: clamp(1.25rem, 6vw, 5.5rem);
   }
   *, *::before, *::after { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  /* the lower half of the window is landscape, so a link reached with the keyboard is brought above it */
+  html { -webkit-text-size-adjust: 100%; scroll-padding-bottom: 55vh; }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-  body { margin: 0; background: #faf8f1; color: var(--ink); font: 1.22rem/1.52 var(--read); }
+  body { margin: 0; background: #0b1b27; color: var(--cream); font: 1.22rem/1.52 var(--read); }
   h1, h2, h3, h4, p, ul, ol, dl, dd { margin: 0; padding: 0; }
   ul, ol { list-style: none; }
   h1, h2, h3, h4 { font-family: var(--say); line-height: 1.08; text-wrap: balance; }
@@ -36,15 +37,17 @@
   a:focus-visible { outline: 3px solid var(--mark); outline-offset: 4px; }
 
   /* ---- the picture ---- */
-  .journey { background: #0b1b27; }
-  .stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: linear-gradient(#0c2132 10%, #1b4256 45%, #57566a 68%, #0a1924 84%); }
+  .stage { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; overflow: hidden; pointer-events: none; }
   .stage canvas { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; display: block; }
-  .over { position: relative; margin-top: -100vh; margin-top: -100lvh; }
-  .view { height: 115vh; }
-  .view.last { height: 150vh; }
+  #sky { z-index: 0; } #land { z-index: 2; }
+  /* the colour of the sky, and the haze that fades lines out before they reach the trees and
+     spires: two tiny pictures stretched by the graphics card, so changing them costs almost nothing.
+     They run 2px past the window on each side, so rounding never leaves a line at the edge */
+  .stage canvas.air { left: -2px; width: calc(100% + 4px); height: calc(100% + 2px); }
+  .stage canvas.veil { left: -2px; top: 45%; width: calc(100% + 4px); height: 45%; }
 
   /* ---- opening ---- */
-  .hero { position: relative; z-index: 2; height: auto; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; padding: 1.4rem calc(max(0px, (100% - 76rem) / 2) + var(--side)) 1.5rem; color: var(--cream); --mark: var(--apricot); }
+  .hero { position: relative; z-index: 3; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; padding: 1.4rem calc(max(0px, (100% - 76rem) / 2) + var(--side)) 1.5rem; color: var(--cream); --mark: var(--apricot); }
   .hero nav ul { display: flex; flex-wrap: wrap; gap: .3rem 1.7rem; font: 500 1.15rem/1.4 var(--say); }
   .hero nav a { text-decoration-color: transparent; padding: .25rem 0; display: inline-block; }
   .hero nav a:hover { text-decoration-color: var(--mark); }
@@ -53,18 +56,13 @@
   .role { font: 400 clamp(1.08rem, 1.25vw, 1.22rem)/1.4 var(--say); max-width: 38em; margin-top: .7rem; }
   .foot { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 3rem; font: 400 1.05rem/1.4 var(--say); }
 
-  /* ---- layers of ground that carry the text ---- */
-  .sheet { position: relative; background: var(--ground); --mark: var(--brick); scroll-margin-top: 3rem; }
-  .edge { position: absolute; left: 0; bottom: calc(100% - 3px); width: 100%; height: clamp(46px, 8vw, 120px); display: block; }
-  .edge.end { bottom: auto; top: calc(100% - 3px); transform: scaleY(-1); }
-  .far { fill: var(--behind); } .near { fill: var(--ground); }
-  .night { --ground: #0b1b27; --behind: #14293a; --soft: #c9bda6; color: #f3e8d2; }
-  .earth { --ground: #38282a; --behind: #7a4b3b; --soft: #dcc5a6; color: #f7e9d1; }
-  .night, .earth { --mark: var(--apricot); }
-  .wheat { --ground: #f6e7cb; --behind: #e6c48c; --soft: #5a5a55; }
-  .frost { --ground: #e5efef; --behind: #bdd2d6; --soft: #4b6069; }
+  /* ---- the text, set in the sky. Each section keeps one ink for good ---- */
+  .sec { position: relative; z-index: 1; scroll-margin-top: 2.5rem; --soft: #d3c8b2; --mark: var(--apricot); }
+  .day { color: var(--ink); --soft: #3b4e57; --mark: var(--brick); }
+  .sec + .sec { margin-top: 45vh; }
+  #research { margin-top: 90vh; } /* room for the sunrise */
 
-  .in { max-width: 76rem; margin: 0 auto; padding: clamp(2.5rem, 7vh, 5rem) var(--side) clamp(3rem, 8vh, 6rem); }
+  .in { max-width: 76rem; margin: 0 auto; padding: 0 var(--side); }
   .part + .part { margin-top: clamp(3.5rem, 9vh, 6.5rem); }
   h2 { font-weight: 700; font-size: clamp(2.3rem, 3.6vw, 3.3rem); letter-spacing: -.01em; }
   h3 { font-weight: 700; font-size: 1.62rem; }
@@ -76,7 +74,7 @@
     .part > h2, .part > .aside { position: sticky; top: 2.5rem; }
   }
   @media (max-width: 59.99rem) { .part > h2, .part > .aside { margin-bottom: 1.6rem; } }
-  .aside img { display: block; width: 100%; max-width: 19rem; height: auto; margin-top: 1.5rem; }
+  .aside img { display: block; width: min(16rem, 30vh); height: auto; margin-top: 1.4rem; }
 
   .meta { font: 400 1.1rem/1.4 var(--say); color: var(--soft); }
   .jobs > li + li { margin-top: 2.5rem; }
@@ -99,14 +97,14 @@
   .steps li + li { margin-top: 1rem; }
   .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; font: 700 1.32rem/1.4 var(--say); color: var(--brick); }
 
-  /* ---- the snow runs on into the last words ---- */
-  .snow { position: relative; margin-top: -3px; background: #faf8f1; --mark: var(--brick); --soft: #56676e; }
-  .snow::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 5rem; background: linear-gradient(rgba(250, 248, 241, 0), #faf8f1); pointer-events: none; }
-  .snow .in { padding-top: 1rem; }
-  .snow h2 { font-size: clamp(2.5rem, 5.6vw, 4.8rem); margin-top: 2.6rem; }
-  .mail { display: inline-block; font-size: clamp(1.45rem, 2.4vw, 2rem); margin-top: .9rem; }
-  .links { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin-top: 1.4rem; font: 500 1.2rem/1.5 var(--say); }
-  .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 2rem; margin-top: 4rem; }
+  /* ---- contact, one window tall: address in the sky, last line on the snow ---- */
+  #contact { z-index: auto; margin-top: 18vh; scroll-margin-top: 0; }
+  #contact .in { display: flex; flex-direction: column; align-items: flex-start; min-height: 100vh; padding-top: 7vh; padding-bottom: 1.2rem; }
+  #contact .in > * { position: relative; z-index: 1; }
+  #contact h2 { font-size: clamp(2.5rem, 5vw, 4.2rem); }
+  .mail { font-size: clamp(1.45rem, 2.4vw, 2rem); margin-top: .7rem; }
+  .links { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin-top: 1.1rem; font: 500 1.2rem/1.5 var(--say); }
+  #contact .in > .base { z-index: 3; align-self: stretch; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem 2rem; margin-top: auto; }
 
   @media (max-width: 44rem) {
     body { font-size: 1.16rem; }
@@ -116,29 +114,21 @@
     h1 { margin-top: 1.1rem; }
     .lead { font-size: 1.24rem; margin-top: .8rem; }
     .role { margin-top: .5rem; }
-    .view { height: 100vh; } .view.hero { height: auto; }
+  }
+  @media print {
+    .stage { display: none; }
+    body, .hero, .sec { background: #fff; color: var(--ink); --soft: #3b4e57; --mark: var(--brick); }
+    .hero, #contact .in { min-height: 0; } .sec + .sec, #research, #contact { margin-top: 2.5rem; }
   }
 </style>
+<noscript><style>.day { background: #f6e7cb; }</style></noscript>
 </head>
 <body>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="hills-a" viewBox="0 0 1440 120" preserveAspectRatio="none">
-    <path class="far" d="M0 50C220 14 380 52 600 40S960 58 1120 34 1360 8 1440 26V110H0Z"/>
-    <path class="near" d="M0 80C160 44 330 36 520 68S880 114 1080 72 1340 34 1440 56V121H0Z"/>
-  </symbol>
-  <symbol id="hills-b" viewBox="0 0 1440 120" preserveAspectRatio="none">
-    <path class="far" d="M0 14C200 28 340 66 560 48S900 4 1120 18 1330 62 1440 42V110H0Z"/>
-    <path class="near" d="M0 44C180 72 300 102 520 86S860 26 1060 42 1320 96 1440 74V121H0Z"/>
-  </symbol>
-</svg>
+<div class="stage" id="sky" role="img" aria-label="A long landscape. It begins before dawn at Bala Hisar Fort in Peshawar, under the Khyber hills, follows a road into the sunrise, and ends on a snowy morning in Indiana with the Basilica, the Golden Dome and the Touchdown Jesus library across a lake."></div>
+<div class="stage" id="land" aria-hidden="true"></div>
 
-<div class="journey">
-  <div class="stage" id="stage" role="img" aria-label="A long landscape. It begins before dawn at Bala Hisar Fort in Peshawar, under the Khyber hills, follows a road into the sunrise, and ends on a snowy morning in Indiana with the Basilica, the Golden Dome and the Touchdown Jesus library across a lake."></div>
-
-  <div class="over">
-
-    <header class="view hero" data-from="0" data-to="0.1">
+    <header class="hero">
       <nav aria-label="Main">
         <ul>
           <li><a href="#journey">Background</a></li>
@@ -151,15 +141,15 @@
       <h1><span>Mamoor</span> <span>Ali Khan</span></h1>
       <p class="lead">Research Manager, Kellogg Institute, University of Notre Dame</p>
       <p class="role">I manage fieldwork and quantitative analysis on legislative behavior, political participation and public services, and develop reproducible AI methods.</p>
-      <div class="foot">
+      <div class="foot" id="foot">
         <p>Bala Hisar Fort, Peshawar</p>
         <!-- TEMPORARY (added Dec 2026): remove this line when the course is no longer new. The permanent entry is under Training. -->
         <p>New in December 2026: <a href="https://credsverse.com/credentials/df172d8b-7f79-4da3-a83a-be54fb391048?preview=1" target="_blank" rel="noopener">BREAD-IGC PhD-level course in political economy</a></p>
       </div>
     </header>
 
-    <section class="sheet night" id="journey" aria-labelledby="h-journey">
-      <svg class="edge" preserveAspectRatio="none" aria-hidden="true"><use href="#hills-a"/></svg>
+    <main>
+    <section class="sec" id="journey" aria-labelledby="h-journey">
       <div class="in">
         <div class="part">
           <div class="aside">
@@ -186,13 +176,9 @@
           </div>
         </div>
       </div>
-      <svg class="edge end" preserveAspectRatio="none" aria-hidden="true"><use href="#hills-b"/></svg>
     </section>
 
-    <div class="view" data-from="0.1" data-to="0.37"></div>
-
-    <section class="sheet earth" id="experience" aria-labelledby="h-work">
-      <svg class="edge" preserveAspectRatio="none" aria-hidden="true"><use href="#hills-b"/></svg>
+    <section class="sec" id="experience" aria-labelledby="h-work">
       <div class="in">
         <div class="part">
           <h2 id="h-work">Experience</h2>
@@ -267,13 +253,9 @@
           </ul>
         </div>
       </div>
-      <svg class="edge end" preserveAspectRatio="none" aria-hidden="true"><use href="#hills-a"/></svg>
     </section>
 
-    <div class="view" data-from="0.37" data-to="0.58"></div>
-
-    <section class="sheet wheat" id="research" aria-labelledby="h-research">
-      <svg class="edge" preserveAspectRatio="none" aria-hidden="true"><use href="#hills-a"/></svg>
+    <section class="sec day" id="research" aria-labelledby="h-research">
       <div class="in">
         <div class="part">
           <h2 id="h-research">Research</h2>
@@ -378,13 +360,9 @@
           </div>
         </div>
       </div>
-      <svg class="edge end" preserveAspectRatio="none" aria-hidden="true"><use href="#hills-b"/></svg>
     </section>
 
-    <div class="view" data-from="0.58" data-to="0.8"></div>
-
-    <section class="sheet frost" id="tools" aria-labelledby="h-tools">
-      <svg class="edge" preserveAspectRatio="none" aria-hidden="true"><use href="#hills-b"/></svg>
+    <section class="sec day" id="tools" aria-labelledby="h-tools">
       <div class="in">
         <div class="part">
           <h2 id="h-tools">AI methods</h2>
@@ -418,14 +396,10 @@
           </div>
         </div>
       </div>
-      <svg class="edge end" preserveAspectRatio="none" aria-hidden="true"><use href="#hills-a"/></svg>
     </section>
+    </main>
 
-    <div class="view last" data-from="0.8" data-to="1"></div>
-  </div>
-</div>
-
-<footer class="snow" id="contact">
+<footer class="sec day" id="contact">
   <div class="in">
     <p class="meta">Notre Dame, Indiana</p>
     <h2>Contact</h2>
@@ -448,7 +422,7 @@
 /* ============================================================
    1. HELPERS: random numbers, noise, colour, shapes
    ============================================================ */
-const LAND_W = 5060, SKY_W = 4300, H = 1000, SUN = 760;
+const LAND_W = 5060, H = 1000, SUN = 760;
 const TONE_W = 4800; /* the stretch over which the ground turns from night to snow */
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -618,7 +592,7 @@ const POPLARS = [[172, 850, 190], [204, 852, 226], [238, 850, 168], [986, 850, 2
 /* Main Building and the Golden Dome */
 const DOME_AT = 4150;
 const DOME = (() => {
-  /* x is mirrored so the shaded side faces away from the morning sun, which stands to the left here */
+  /* x is mirrored, which puts the shaded side on the right */
   const g = group(), s = 1.2, X = DOME_AT, Y = 737, T = p => [X - p[0] * s, Y - p[1] * s];
   const P = (role, a) => g.p(role, a.map(T));
   const R = (role, x0, y0, x1, y1) => P(role, [[x0, y1], [x1, y1], [x1, y0], [x0, y0]]);
@@ -774,12 +748,13 @@ const MOON = (() => {
 /* ============================================================
    3. DRAWING
    ============================================================ */
-const SKY = {
-  top: prep([[0, "#0c2132"], [.2, "#14344a"], [.38, "#2f5b6c"], [.54, "#7c9a9c"], [.7, "#b2c9c7"], [1, "#aed1dc"]]),
-  mid: prep([[0, "#1b4256"], [.18, "#3a5563"], [.34, "#9c6a5f"], [.5, "#e7a475"], [.66, "#f3d3a2"], [1, "#dceae5"]]),
-  low: prep([[0, "#57566a"], [.14, "#a55a4f"], [.3, "#dc6d4a"], [.48, "#f59e5a"], [.64, "#f9ce8c"], [.82, "#fbe8c4"], [1, "#fbf2e0"]])
+/* the sky through the morning, 0 = night, 1 = day. It stays dark enough for cream text up to .46
+   and is light enough for dark text from .62 on; the sunrise is what happens in between */
+const DAWN = {
+  top: prep([[0, "#0b1f30"], [.3, "#15324a"], [.46, "#25465a"], [.54, "#5f868e"], [.62, "#a6c3c4"], [1, "#b4d3de"]]),
+  mid: prep([[0, "#1b4054"], [.3, "#38495a"], [.46, "#5f5460"], [.54, "#c08a72"], [.62, "#f0d4aa"], [1, "#deebe7"]]),
+  low: prep([[0, "#575568"], [.3, "#b0604f"], [.46, "#e27f50"], [.54, "#f3a264"], [.62, "#f9cf8e"], [.82, "#fbe8c4"], [1, "#fbf2e0"]])
 };
-const skyAt = (u, t) => t < .5 ? mix(ramp(SKY.top, u), ramp(SKY.mid, u), t * 2) : mix(ramp(SKY.mid, u), ramp(SKY.low, u), t * 2 - 1);
 const COL = {
   brick: "#182c3b", brickSh: "#122330", brickLt: "#8d4a40", cream: "#22384a", creamSh: "#182b3a", lamp: "#f2b45c",
   house: "#10212e", houseLt: "#54343a", houseSh: "#0c1a25",
@@ -787,7 +762,7 @@ const COL = {
   gold: "#ecb03a", goldSh: "#c98828", goldLt: "#fde59c", snow: "#f6f9f6", snowSh: "#dbe6e6"
 };
 const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.round(w); c.height = Math.round(h); return c; };
-/* fine grain so the flat colours and the sky do not band */
+/* fine grain so the flat colours do not band */
 const DUST = (() => {
   const c = canvas(256, 256), x = c.getContext("2d"), d = x.createImageData(256, 256);
   for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() > .5 ? 255 : 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = Math.random() * (v ? 7 : 9); }
@@ -798,15 +773,6 @@ function grain(ctx) {
   ctx.fillStyle = ctx.createPattern(DUST, "repeat"); ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();
 }
 
-function drawSky(ctx) {
-  const w = 430, h = 140, c = canvas(w, h), x = c.getContext("2d"), d = x.createImageData(w, h);
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = skyAt(i / w, clamp(j / h * H / 720)), k = (j * w + i) * 4; d.data[k] = p[0]; d.data[k + 1] = p[1]; d.data[k + 2] = p[2]; d.data[k + 3] = 255; }
-  x.putImageData(d, 0, 0);
-  ctx.imageSmoothingQuality = "high"; ctx.drawImage(c, 0, 0, SKY_W, H);
-  STARS.forEach(([x, y, s]) => { ctx.fillStyle = `rgba(250,240,220,${.42 + s * .16})`; ctx.beginPath(); ctx.arc(x, y, s * .85, 0, 7); ctx.fill(); });
-  ctx.fillStyle = "#f8ecd2"; path(ctx, MOON); ctx.fill();
-  grain(ctx);
-}
 function drawSun(ctx, late) {
   const c = SUN / 2, g = ctx.createRadialGradient(c, c, 50, c, c, c), k = hex(late ? "#fdeec2" : "#f58a55");
   g.addColorStop(0, css(k, .85)); g.addColorStop(.35, css(k, .34)); g.addColorStop(1, css(k, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, SUN, SUN);
@@ -847,47 +813,104 @@ function drawLand(ctx) {
 /* ============================================================
    4. SCROLLING
    ============================================================ */
-const stage = document.getElementById("stage"), views = [...document.querySelectorAll(".view")];
-let art = null, unit = 1, drawnAt = 0;
+const $ = id => document.getElementById(id), narrow = matchMedia("(max-width: 59.99rem)");
+let art = null, unit = 1, painted = -1, M = null;
 
+/* straight-line steps between keyframes [[position, value], ...] */
+function frames(L, y) {
+  if (y <= L[0][0]) return L[0][1];
+  for (let i = 1; i < L.length; i++) if (y <= L[i][0]) return lerp(L[i - 1][1], L[i][1], (y - L[i - 1][0]) / Math.max(1, L[i][0] - L[i - 1][0]));
+  return L[L.length - 1][1];
+}
+/* where the sections are, and what time of morning it is when each of them is read */
+function measure() {
+  const at = id => { const b = $(id).getBoundingClientRect(); return { top: b.top + scrollY, bottom: b.bottom + scrollY }; };
+  const vh = $("sky").clientHeight, vw = $("sky").clientWidth, end = document.documentElement.scrollHeight - vh;
+  const bg = at("journey"), ex = at("experience"), re = at("research"), to = at("tools");
+  M = { vh, vw, end, text: $("research").querySelector(".body").getBoundingClientRect().right / vw };
+  M.time = [[0, 0], [bg.top - .6 * vh, .06], [bg.bottom - .4 * vh, .26], [ex.bottom - .3 * vh, .46], [re.top - .55 * vh, .62], [re.bottom - .4 * vh, .82], [to.bottom - .4 * vh, .95], [end, 1]];
+}
+
+/* how finely the picture has to be drawn for this window */
+const fineness = () => clamp(M.vh * (devicePixelRatio || 1) / H, .8, innerWidth > 900 ? 1.6 : 1.15);
 function draw() {
-  unit = Math.max(.8, Math.min(stage.clientHeight * (window.devicePixelRatio || 1) / H, innerWidth > 900 ? 1.6 : 1.15));
-  drawnAt = stage.clientHeight;
+  unit = fineness();
   const sheet = (w, h, fn) => { const c = canvas(w * unit, h * unit), x = c.getContext("2d"); x.scale(unit, unit); fn(x); return c; };
-  art = { sky: sheet(SKY_W, H, drawSky), early: sheet(SUN, SUN, x => drawSun(x, false)), late: sheet(SUN, SUN, x => drawSun(x, true)), land: sheet(LAND_W, H, drawLand) };
-  stage.replaceChildren(art.sky, art.early, art.late, art.land);
-  place();
-}
-/* how far along the journey we are: it only moves while a gap in the text is on screen */
-function progress(vh) {
-  let p = 0;
-  views.forEach((v, i) => {
-    const b = v.getBoundingClientRect(), from = +v.dataset.from, to = +v.dataset.to;
-    const start = i === 0 ? b.top : b.top - vh, end = i === views.length - 1 ? b.bottom - vh : b.bottom;
-    if (start < 0) p = lerp(from, to, clamp(-start / (end - start)));
+  const named = (w, h, name) => { const c = canvas(w, h); c.className = name; return c; };
+  art = { air: named(4, 256, "air"), veil: named(128, 128, "veil"), stars: canvas(1, 1), early: sheet(SUN, SUN, x => drawSun(x, false)), late: sheet(SUN, SUN, x => drawSun(x, true)), land: sheet(LAND_W, H, drawLand) };
+  /* a second copy for the hours before sunrise, with the snow at the far end still in shadow */
+  art.dusk = sheet(LAND_W, H, x => {
+    x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(art.land, 0, 0); x.restore(); x.globalCompositeOperation = "source-atop";
+    const g = x.createLinearGradient(1500, 0, 3300, 0), c = hex("#2a3a4c"); g.addColorStop(0, css(c, 0)); g.addColorStop(1, css(c, .8)); x.fillStyle = g; x.fillRect(0, 0, LAND_W, H);
   });
-  return p;
+  $("sky").replaceChildren(art.air, art.stars, art.early, art.late); $("land").replaceChildren(art.veil, art.land, art.dusk);
 }
+function drawStars() {
+  const { vw, vh } = M, d = Math.min(2, devicePixelRatio || 1), c = art.stars, x = c.getContext("2d"); c.width = vw * d; c.height = vh * d; c.style.width = vw + "px"; c.style.height = vh + "px"; x.scale(d, d);
+  STARS.forEach(([a, b, s]) => { x.fillStyle = `rgba(250,240,220,${.36 + s * .16})`; x.beginPath(); x.arc(a / 2100 * vw, b / 560 * vh * .6, s * .7, 0, 7); x.fill(); });
+  const at = Math.max(.9, M.text + .045); if (at > .97) return; /* the moon hangs beside the text, where there is room for it */
+  x.translate(vw * at, vh * .22); x.scale(.8, .8); x.translate(-1500, -322); x.fillStyle = "#f8ecd2"; path(x, MOON); x.fill();
+}
+/* the colour of the sky, and of the haze over it, at one moment of the morning */
+function paintAir(p) {
+  if (Math.abs(p - painted) < .0006) return; painted = p;
+  const c = ["top", "mid", "low"].map(k => css(ramp(DAWN[k], p)));
+  const column = (x, y0, y1) => { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, c[0]); g.addColorStop(.5 / .84, c[1]); g.addColorStop(1, c[2]); return g; };
+  const a = art.air.getContext("2d", { willReadFrequently: true }); a.fillStyle = column(a, 0, 256 * .84); a.fillRect(0, 0, 4, 256);
+  /* the haze covers 45% to 90% of the window: clear at 46%, solid at 60%. On wide screens
+     it ends where the text ends, so that the sun can come up beside it */
+  const v = art.veil.getContext("2d", { willReadFrequently: true }), at = q => (q - .45) / .45 * 128;
+  v.globalCompositeOperation = "copy"; v.fillStyle = column(v, at(0), at(.84)); v.fillRect(0, 0, 128, 128); v.globalCompositeOperation = "destination-in";
+  const fade = g => { for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, `rgba(0,0,0,${smooth(0, 6, i)})`); v.fillStyle = g; v.fillRect(0, 0, 128, 128); };
+  fade(v.createLinearGradient(0, at(.46), 0, at(.6))); if (!narrow.matches) fade(v.createLinearGradient(128 * Math.max(M.text + .08, .93), 0, 128 * M.text, 0));
+}
+
+/* write a style only when it really changes, and never draw a layer that cannot be seen */
+const put = (el, name, v) => { const k = "_" + name; if (el[k] !== v) { el[k] = v; el.style[name] = v; } };
+const show = (el, opacity) => { put(el, "visibility", opacity > .002 ? "visible" : "hidden"); put(el, "opacity", opacity.toFixed(3)); };
+
+/* where the journey stops, by how much of the land is in view: wide screens hold the Basilica,
+   Dome and library together, narrow ones pass the Dome and finish on the library */
+const STOPS = [[460, LIB_AT], [700, 4446], [820, 4420], [1330, 4150], [1700, 4140]];
+
 function place() {
   if (!art) return;
   /* 2px taller than the window, so rounding never leaves a line at the bottom */
-  const vh = stage.clientHeight, vw = stage.clientWidth, k = (vh + 2) / H, seen = vw / k, z = k / unit, p = progress(vh);
-  /* where the journey stops: wide screens hold the Basilica, Dome and library together,
-     narrow ones pass the Dome and finish on the library */
-  const stops = [[460, LIB_AT], [700, 4446], [820, 4420], [1330, 4150], [1700, 4140]];
-  let end = seen <= 460 ? LIB_AT : 4140;
-  for (let i = 1; i < stops.length; i++) if (seen > stops[i - 1][0] && seen <= stops[i][0]) end = lerp(stops[i - 1][1], stops[i][1], (seen - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]));
-  const cam = lerp(Math.max(seen / 2, 640), Math.min(LAND_W - seen / 2, end), p) - seen / 2;
-  art.sky.style.transform = `translate3d(${-p * (SKY_W - seen) * k}px,0,0) scale(${z})`;
-  art.land.style.transform = `translate3d(${-cam * k}px,0,0) scale(${z})`;
-  const sx = vw * lerp(.8, .17, p) - SUN / 2 * k, sy = vh * lerp(.8, .2, p) - SUN / 2 * k;
-  [art.early, art.late].forEach(c => c.style.transform = `translate3d(${sx}px,${sy}px,0) scale(${z})`);
-  art.late.style.opacity = smooth(.4, .72, p); art.early.style.opacity = 1 - smooth(.72, .86, p);
+  const y = now, { vh, vw, end } = M, full = (vh + 2) / H, p = frames(M.time, y);
+  /* the camera steps back as reading starts and closes in again once the last text has gone up, so
+     the spires stay below the lines. It travels at one steady speed; only the light changes faster
+     at sunrise. In very wide, low windows it steps back less, so that the land still fills them */
+  const zoom = Math.max(lerp(1, .66, smooth(0, vh, y)) + .16 * smooth(end - .6 * vh, end, y), vw / full / 4400), k = zoom * full, s = vw / k;
+  const travel = clamp((y - .3 * vh) / Math.max(1, end - .6 * vh)), left = lerp(Math.max(s / 2, 640), Math.min(LAND_W - s / 2, frames(STOPS, s)), travel) - s / 2;
+  const dark = 1 - smooth(.36, .58, p), ks = full * .8, sx = vw * (vw < 700 ? .84 : .955), sy = vh * frames([[0, .7], [.06, .86], [.46, .85], [.62, .5], [1, .13]], p);
+  paintAir(p);
+  show(art.stars, (1 - smooth(.2, .46, p)) * lerp(1, .6, smooth(0, .8 * vh, y)));
+  show(art.late, smooth(.52, .72, p)); show(art.early, 1 - smooth(.72, .86, p));
+  show(art.dusk, dark); put(art.land, "visibility", dark > .998 ? "hidden" : "visible");
+  show($("foot"), 1 - clamp(scrollY / (.22 * vh)));
+  [art.land, art.dusk].forEach(c => c.style.transform = `translate3d(${-left * k}px,${vh + 2 - k * H}px,0) scale(${k / unit})`);
+  [art.early, art.late].forEach(c => c.style.transform = `translate3d(${sx - SUN / 2 * ks}px,${sy - SUN / 2 * ks}px,0) scale(${ks / unit})`);
 }
-addEventListener("scroll", place, { passive: true });
-let wait;
-addEventListener("resize", () => { place(); clearTimeout(wait); wait = setTimeout(() => { if (Math.abs(stage.clientHeight - drawnAt) / drawnAt > .25) draw(); }, 350); });
-setTimeout(draw, 0);
+
+/* The picture does not jump with each step of the scroll wheel. It has its own position, "now",
+   which glides towards the place the page has been scrolled to, a little on every frame. */
+let now = 0, moving = false, before = 0;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+function glide(t) {
+  const dt = clamp(t - before, 1, 50), gap = scrollY - now; before = t;
+  now = calm.matches || Math.abs(gap) < .25 ? scrollY : now + gap * (1 - Math.exp(-dt / 130));
+  place();
+  if (now === scrollY) moving = false; else requestAnimationFrame(glide);
+}
+function wake() { if (!moving) { moving = true; before = performance.now(); requestAnimationFrame(glide); } }
+function layout() {
+  measure(); if (!art || Math.abs(fineness() / unit - 1) > .2) draw();
+  painted = -1; drawStars(); place(); wake();
+}
+let wait; const later = () => { clearTimeout(wait); wait = setTimeout(layout, 120); };
+addEventListener("scroll", wake, { passive: true });
+addEventListener("resize", later);
+setTimeout(() => { now = scrollY; layout(); new ResizeObserver(later).observe(document.querySelector("main")); }, 0);
 </script>
 </body>
 </html>
