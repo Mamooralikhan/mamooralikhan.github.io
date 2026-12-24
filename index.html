@@ -11,430 +11,300 @@
 <!--
   How this page is put together
     - One long picture, Peshawar on the left and Indiana on the right, stays on screen all the way.
-      #sky is behind the text and #land is in front of it, so the text rises from behind the hills.
-    - Each .sec block holds text. "day" marks the ones read after sunrise, in dark ink.
-    - The script at the bottom draws the picture and moves it as you scroll. The sunrise always
-      falls in the gap between Experience and Research, however long the text becomes.
+      #sky is its sky and #land its ground. The script at the bottom draws it and moves it as you scroll.
+    - One window (#win) stays in place and the text (#text) runs through it.
+    - Background is plain text. Every other section is a shelf of covers with one rule: a click on a
+      cover shows its text below the shelf. Scrolling only scrolls, it never opens anything.
+    - Each <article class="book"> is one cover. To add one, copy an article and change it:
+      data-yr or data-tag is the small line on the cover, data-at the place, data-link its address,
+      data-when the dates, data-short a shorter name for the cover. The first in a shelf opens first.
 -->
 <style>
+  @property --ink { syntax: "<color>"; inherits: true; initial-value: #f8ecd4; }
+  @property --soft { syntax: "<color>"; inherits: true; initial-value: #d6cbb5; }
+  @property --mark { syntax: "<color>"; inherits: true; initial-value: #f5b07a; }
+  @property --line { syntax: "<color>"; inherits: true; initial-value: rgba(248, 236, 212, .3); }
+  @property --fill { syntax: "<color>"; inherits: true; initial-value: rgba(140, 186, 214, .14); }
+  @property --over { syntax: "<color>"; inherits: true; initial-value: rgba(150, 195, 220, .1); }
   :root {
     --read: "Alegreya", "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
     --say: "Alegreya Sans", "Gill Sans", "Gill Sans Nova", Candara, "Trebuchet MS", sans-serif;
-    --cream: #f8ecd4; --ink: #162834; --brick: #8f3520; --apricot: #f5b07a;
-    --side: clamp(1.25rem, 6vw, 5.5rem);
+    --side: clamp(1.25rem, 6vw, 5.5rem); --ease: cubic-bezier(.3, .05, .15, 1);
   }
   *, *::before, *::after { box-sizing: border-box; }
-  /* the lower half of the window is landscape, so a link reached with the keyboard is brought above it */
-  html { -webkit-text-size-adjust: 100%; scroll-padding-bottom: 55vh; }
-  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-  body { margin: 0; background: #0b1b27; color: var(--cream); font: 1.22rem/1.52 var(--read); }
-  h1, h2, h3, h4, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+  html { overflow-anchor: none; -webkit-text-size-adjust: 100%; font-size: clamp(100%, 62.5% + .42vw, 131%); }
+  body { margin: 0; background: #0b1b27; color: #162834; font: 1.16rem/1.5 var(--read); }
+  h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
   ul, ol { list-style: none; }
-  h1, h2, h3, h4 { font-family: var(--say); line-height: 1.08; text-wrap: balance; }
+  h1, h2, h3 { font-family: var(--say); line-height: 1.12; font-weight: 700; }
   p { text-wrap: pretty; }
-  a { color: inherit; text-decoration-line: underline; text-decoration-color: var(--mark); text-decoration-thickness: .09em; text-underline-offset: .18em; }
-  a:hover { color: var(--mark); }
-  a:focus-visible { outline: 3px solid var(--mark); outline-offset: 4px; }
+  a { color: inherit; text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
+  [tabindex="-1"]:focus { outline: none; }
+  /* night is the starting point, .day changes the colours, and the change fades */
+  .day { --ink: #162834; --soft: #3b4e57; --mark: #8f3520; --line: rgba(22, 40, 52, .24); --fill: rgba(255, 255, 255, .56); --over: rgba(255, 255, 255, .34); }
 
   /* ---- the picture ---- */
   .stage { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; overflow: hidden; pointer-events: none; }
   .stage canvas { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; display: block; }
   #sky { z-index: 0; } #land { z-index: 2; }
-  /* the colour of the sky, and the haze that fades lines out before they reach the trees and
-     spires: two tiny pictures stretched by the graphics card, so changing them costs almost nothing.
-     They run 2px past the window on each side, so rounding never leaves a line at the edge */
   .stage canvas.air { left: -2px; width: calc(100% + 4px); height: calc(100% + 2px); }
   .stage canvas.veil { left: -2px; top: 45%; width: calc(100% + 4px); height: 45%; }
 
-  /* ---- opening ---- */
-  .hero { position: relative; z-index: 3; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; padding: 1.4rem calc(max(0px, (100% - 76rem) / 2) + var(--side)) 1.5rem; color: var(--cream); --mark: var(--apricot); }
+  /* ---- first screen ---- */
+  .hero { position: relative; z-index: 3; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; padding: 1.4rem calc(max(0px, (100% - 76rem) / 2) + var(--side)) 4.4rem; color: #f8ecd4; }
   .hero nav ul { display: flex; flex-wrap: wrap; gap: .3rem 1.7rem; font: 500 1.15rem/1.4 var(--say); }
   .hero nav a { text-decoration-color: transparent; padding: .25rem 0; display: inline-block; }
-  .hero nav a:hover { text-decoration-color: var(--mark); }
-  h1 { font-weight: 700; font-size: clamp(3.4rem, 7.8vw, 7.4rem); line-height: .95; letter-spacing: -.015em; margin-top: clamp(1.2rem, 5.5vh, 4.5rem); margin-left: -.04em; }
-  .lead { font-size: clamp(1.3rem, 1.9vw, 1.72rem); line-height: 1.32; max-width: 30em; margin-top: 1.1rem; }
+  .who { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(1rem, 4vw, 4rem); align-items: start; }
+  .who > * { grid-column: 1; }
+  .who > .face { grid-column: 2; grid-row: 1 / span 4; display: block; width: min(17rem, 33vh, 24vw); height: auto; margin-top: calc(clamp(1.2rem, 5.5vh, 4.5rem) + .5rem); }
+  h1 { font-size: clamp(3rem, 5.7vw, 4.9rem); line-height: .95; letter-spacing: -.015em; margin: clamp(1.2rem, 5.5vh, 4.5rem) 0 0 -.04em; }
+  .lead { font-size: clamp(1.3rem, 1.9vw, 1.6rem); line-height: 1.32; max-width: 30em; margin-top: 1.1rem; }
   .role { font: 400 clamp(1.08rem, 1.25vw, 1.22rem)/1.4 var(--say); max-width: 38em; margin-top: .7rem; }
-  .foot { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 3rem; font: 400 1.05rem/1.4 var(--say); }
-
-  /* ---- the text, set in the sky. Each section keeps one ink for good ---- */
-  .sec { position: relative; z-index: 1; scroll-margin-top: 2.5rem; --soft: #d3c8b2; --mark: var(--apricot); }
-  .day { color: var(--ink); --soft: #3b4e57; --mark: var(--brick); }
-  .sec + .sec { margin-top: 45vh; }
-  #research { margin-top: 90vh; } /* room for the sunrise */
-
-  .in { max-width: 76rem; margin: 0 auto; padding: 0 var(--side); }
-  .part + .part { margin-top: clamp(3.5rem, 9vh, 6.5rem); }
-  h2 { font-weight: 700; font-size: clamp(2.3rem, 3.6vw, 3.3rem); letter-spacing: -.01em; }
-  h3 { font-weight: 700; font-size: 1.62rem; }
-  .body > * + * { margin-top: 1.1rem; }
-  .body > h3, .body > .group { margin-top: 3.2rem; }
-  .body > :first-child { margin-top: 0; }
-  @media (min-width: 60rem) {
-    .part { display: grid; grid-template-columns: 19rem minmax(0, 44rem); column-gap: clamp(2.5rem, 5vw, 5rem); align-items: start; }
-    .part > h2, .part > .aside { position: sticky; top: 2.5rem; }
-  }
-  @media (max-width: 59.99rem) { .part > h2, .part > .aside { margin-bottom: 1.6rem; } }
-  .aside img { display: block; width: min(16rem, 30vh); height: auto; margin-top: 1.4rem; }
-
-  .meta { font: 400 1.1rem/1.4 var(--say); color: var(--soft); }
-  .jobs > li + li { margin-top: 2.5rem; }
-  .jobs .meta { margin: .3rem 0 .55rem; }
-  .works { margin-top: 1.5rem; }
-  .works li + li { margin-top: 1.35rem; }
-  .works a { font-weight: 600; font-size: 1.28rem; line-height: 1.28; }
-  .works .meta { margin-top: .25rem; }
-  .works .note { margin-top: .35rem; }
-  .group h3 + p { margin-top: .5rem; }
-  .mentors { display: grid; gap: 2rem 3rem; }
-  @media (min-width: 44rem) { .mentors { grid-template-columns: 1fr 1fr; } }
-  .mentors h4 { font-weight: 700; font-size: 1.32rem; margin-bottom: .4rem; }
-
-  .cmd { font: 600 1.02rem/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
-  .terms > div + div { margin-top: 1.15rem; }
-  .terms dt span { font: 400 1.08rem var(--say); color: var(--soft); }
-  .steps { counter-reset: s; }
-  .steps li { counter-increment: s; position: relative; padding-left: 2.3rem; }
-  .steps li + li { margin-top: 1rem; }
-  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; font: 700 1.32rem/1.4 var(--say); color: var(--brick); }
-
-  /* ---- contact, one window tall: address in the sky, last line on the snow ---- */
-  #contact { z-index: auto; margin-top: 18vh; scroll-margin-top: 0; }
-  #contact .in { display: flex; flex-direction: column; align-items: flex-start; min-height: 100vh; padding-top: 7vh; padding-bottom: 1.2rem; }
-  #contact .in > * { position: relative; z-index: 1; }
-  #contact h2 { font-size: clamp(2.5rem, 5vw, 4.2rem); }
-  .mail { font-size: clamp(1.45rem, 2.4vw, 2rem); margin-top: .7rem; }
   .links { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin-top: 1.1rem; font: 500 1.2rem/1.5 var(--say); }
-  #contact .in > .base { z-index: 3; align-self: stretch; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem 2rem; margin-top: auto; }
+  .foot { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 3rem; font: 400 1.05rem/1.4 var(--say); }
 
+  /* ---- the window: it stays in place, the text runs through it ---- */
+  #run { position: relative; z-index: 3; }
+  #win { position: sticky; top: 3.5vh; width: min(76rem, 100% - 2 * max(.6rem, calc(var(--side) - 3rem))); height: 64vh; height: 64svh; margin: 0 auto; display: flex; flex-direction: column; color: var(--ink); border-radius: 26px; box-shadow: 0 16px 48px rgba(4, 13, 21, .2); transition: --ink .45s, --soft .45s, --mark .45s, --line .45s, --fill .45s, --over .45s; }
+  @media (max-height: 44rem) { #win { height: 72vh; height: 72svh; } }
+  #lens { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
+  #win::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; padding: 1px; background: linear-gradient(115deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .16) 45%, rgba(255, 250, 238, .7)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .bar { position: relative; display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 1.4rem .6rem; font: 500 1.1rem/1.3 var(--say); }
+  .bar div { display: flex; gap: .2rem; }
+  .bar a { text-decoration: none; padding: .34rem .9rem; border-radius: 99px; white-space: nowrap; }
+  .bar a:hover { background: var(--over); } .bar a[aria-current="true"] { background: var(--fill); }
+  #view { position: relative; flex: 1; min-height: 0; overflow: hidden; overflow: clip; border-radius: 0 0 26px 26px; -webkit-mask-image: linear-gradient(transparent, #000 1rem, #000 calc(100% - 2.6rem), transparent); mask-image: linear-gradient(transparent, #000 1rem, #000 calc(100% - 2.6rem), transparent); }
+  #text { padding: 1.4rem 2.3rem 3.2rem; will-change: transform; }
+
+  /* ---- text ---- */
+  .top { display: grid; grid-template-columns: 17.5rem minmax(0, 43rem); column-gap: 2.4rem; align-items: baseline; }
+  .top p + p { margin-top: .7rem; } .top > div { font-size: 1.2rem; }
+  .sec + .sec { margin-top: 3.4rem; }
+  .sec .books { margin-top: 1.1rem; }
+  h2 { font-size: 2rem; letter-spacing: -.01em; }
+  .meta { font: 400 1.05rem/1.36 var(--say); color: var(--soft); }
+  .intro { font-size: 1.04rem; line-height: 1.42; } .meta + .intro { margin-top: .8rem; } .main { font-size: 1.2rem; } .main > * + * { margin-top: .8rem; }
+  .list > li + li { margin-top: .8rem; } .title { font-weight: 600; font-size: 1.12rem; line-height: 1.3; } .title + .meta { margin-top: .12rem; } .note { margin-top: .3rem; font-size: 1.1rem; line-height: 1.44; }
+  .steps { counter-reset: s; font-size: 1.1rem; line-height: 1.44; } .steps li { counter-increment: s; position: relative; padding-left: 1.7rem; } .steps li + li { margin-top: .55rem; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; font: 700 1.1rem/1.44 var(--say); color: var(--mark); }
+  .cmd { font: 600 1rem/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+  /* ---- the shelf: covers stand on it, the text of the open one is below ---- */
+  .books { --gap: .7rem; display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); column-gap: var(--gap); overflow: hidden; overflow: clip; }
+  .book, .book h3 { display: contents; }
+  /* a cover rises by the margin above it and grows by the same amount below, so the shelf never moves */
+  .cover { all: unset; box-sizing: border-box; cursor: pointer; position: relative; align-self: stretch; display: flex; flex-direction: column; margin-top: .6rem; padding: .85rem .8rem .7rem 1.15rem; border-radius: 5px 9px 0 0; background: var(--over); box-shadow: inset 5px 0 0 var(--over); font: 700 1.13rem/1.18 var(--say); transition: margin-top .3s var(--ease), padding-bottom .3s var(--ease), background .3s; }
+  .cover::after { content: ""; position: absolute; left: 0; bottom: -2px; width: calc(100% + var(--gap)); height: 2px; background: var(--line); }
+  .cover:focus-visible { outline: 3px solid var(--mark); outline-offset: -3px; }
+  .yr { font-weight: 400; font-size: .98rem; color: var(--soft); margin-bottom: .3rem; } .name { font-size: calc(1em * var(--fit, 1)); }
+  /* what tells a visitor that a cover can be clicked. It is underlined like every link on the page */
+  .cue { margin-top: auto; padding-top: .75rem; font-weight: 500; font-size: 1.02rem; line-height: 1.3; text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 1.5px; text-underline-offset: .22em; }
+  @media (hover: hover) { .cover:hover { margin-top: .3rem; padding-bottom: 1rem; background: var(--fill); } .cover:hover .cue { text-decoration-thickness: 3px; } }
+  .cover:active { background: var(--fill); }
+  .open .cover { margin-top: 0; padding-bottom: 1.3rem; background: var(--fill); box-shadow: inset 5px 0 0 var(--mark); }
+  .open .cover .cue { text-decoration: none; color: var(--soft); font-weight: 400; }
+  .page { display: none; order: 1; grid-column: 1 / -1; padding: 1.5rem 0 .4rem 1.15rem; } .open .page { display: block; animation: come .3s ease-out; }
+  @keyframes come { from { opacity: 0; } }
+  .page > .main { margin-top: .9rem; }
+  .twin .open .page { display: grid; grid-template-columns: 16.1rem minmax(0, 43rem); column-gap: 2.4rem; align-items: start; } .twin .page > .main { margin-top: 0; }
+  .still * { transition: none !important; } .still .page { animation: none !important; }
+
+  /* ---- last screen ---- */
+  #contact { position: relative; margin-top: 18vh; --mark: #8f3520; }
+  #contact .in { max-width: 76rem; margin: 0 auto; padding: 7vh var(--side) 1.2rem; min-height: 100vh; display: flex; flex-direction: column; align-items: flex-start; }
+  #contact .in > * { position: relative; z-index: 1; } #contact .meta { color: #3b4e57; }
+  #contact .in > .base { z-index: 3; align-self: stretch; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem 2rem; margin-top: auto; }
+  #contact h2 { font-size: clamp(2.5rem, 5vw, 4.2rem); }
+  .mail { display: inline-block; font-size: clamp(1.45rem, 2.4vw, 2rem); margin-top: .7rem; }
+
+  @media (max-width: 58rem) { .top { display: block; } .top > div { margin-top: .7rem; } }
   @media (max-width: 44rem) {
-    body { font-size: 1.16rem; }
-    .hero { padding-top: .9rem; }
-    .hero nav ul { gap: 0 1rem; font-size: 1.06rem; }
-    h1 span { display: block; }
-    h1 { margin-top: 1.1rem; }
-    .lead { font-size: 1.24rem; margin-top: .8rem; }
-    .role { margin-top: .5rem; }
+    .hero { padding-top: .9rem; padding-bottom: 4.6rem; } .hero nav ul { gap: 0 1rem; font-size: 1.06rem; }
+    h1 { font-size: min(3.2rem, 12.6vw); margin-top: 1.1rem; } h1 span { display: block; }
+    .who > .lead, .who > .role, .who > .links { grid-column: 1 / -1; }
+    .who > .face { grid-row: 1; width: min(6.4rem, 27vw); margin-top: 1.2rem; }
+    .lead { font-size: 1.24rem; margin-top: .8rem; } .role { margin-top: .5rem; }
     .hero .links { column-gap: 1.1rem; margin-top: .9rem; }
-    /* low phone screens put these lines over the fort, so the ground is drawn up behind them */
-    .foot { margin: auto calc(-1 * var(--side)) -1.5rem; padding: 3rem var(--side) 1.5rem; background: linear-gradient(rgba(17, 30, 41, 0), rgb(17, 30, 41) 3rem); }
+    .foot { margin: auto calc(-1 * var(--side)) -4.6rem; padding: 3rem var(--side) 4.6rem; background: linear-gradient(rgba(17, 30, 41, 0), rgb(17, 30, 41) 3rem); }
+    #win { height: 70vh; height: 70svh; border-radius: 20px; }
+    .bar { font-size: min(1.02rem, 3.95vw); padding: .75rem .7rem .4rem; } .bar .more { display: none; } .bar div { gap: 0; flex: 1; justify-content: space-between; } .bar a { padding: .3rem .55em; }
+    #text { padding: 1.1rem 1.1rem 3rem; } h2 { font-size: 1.75rem; } .main, .top > div { font-size: 1.14rem; } .sec + .sec { margin-top: 2.6rem; }
+    .books { --gap: .5rem; } .cover { padding: .7rem .2rem .55rem .75rem; font-size: .98rem; } .open .cover { padding-bottom: 1.15rem; } .yr, .cue { font-size: .94rem; } .cue { padding-top: .5rem; } .page { padding-left: .2rem; }
+    #contact .in > .base { font-size: 1rem; column-gap: 1rem; justify-content: space-between; }
   }
+  /* a phone held sideways: the window takes nearly the whole height */
+  @media (max-height: 30rem) {
+    #win { top: 2vh; height: 90vh; height: 90svh; } .bar { padding-top: .5rem; padding-bottom: .2rem; font-size: 1rem; } #text { padding-top: .9rem; } h2 { font-size: 1.5rem; }
+    .sec .books { margin-top: .4rem; } .cover { padding: .55rem .5rem .45rem .8rem; font-size: 1rem; } .open .cover { padding-bottom: 1.05rem; } .yr, .cue { font-size: .94rem; } .cue { padding-top: .4rem; } .page { padding-top: .9rem; }
+  }
+  @media (max-height: 30rem) and (min-width: 44.01rem) { .hero { padding-top: .7rem; padding-bottom: .9rem; } h1 { margin-top: .8rem; } .who > .face { margin-top: 1.2rem; } .foot { padding-top: 1rem; } }
+
+  /* ---- on paper: no picture, and the text of every cover ---- */
   @media print {
-    .stage { display: none; }
-    body, .hero, .sec { background: #fff; color: var(--ink); --soft: #3b4e57; --mark: var(--brick); }
-    .hero, #contact .in { min-height: 0; } .sec + .sec, #research, #contact { margin-top: 2.5rem; }
+    .stage, #lens, .bar, .hero nav, .cue, #win::before { display: none !important; }
+    body, .hero, #win { --ink: #162834; --soft: #3b4e57; --mark: #8f3520; --line: rgba(22, 40, 52, .24); background: #fff; color: #162834; }
+    .hero, #contact .in { min-height: 0; } .hero { padding-bottom: 0; } .foot { margin: 1.5rem 0 0; padding: 0; background: none; }
+    #run { height: auto !important; margin-top: 2.5rem; } #win { position: static; width: auto; height: auto; margin: 0 var(--side); box-shadow: none; }
+    #view { overflow: visible; -webkit-mask-image: none; mask-image: none; } #text { transform: none !important; padding: 0 !important; }
+    .books { display: block; overflow: visible; } .book, .book h3 { display: block; } .book + .book { margin-top: 1.6rem; }
+    .cover, .open .cover { display: block; margin: 0; padding: 0; background: none; box-shadow: none; break-after: avoid; } .cover::after { display: none; } .yr { margin-right: .6rem; }
+    .page, .open .page { display: block !important; padding: .3rem 0 0; } .page > .main { margin-top: .5rem; } #contact { margin-top: 2.5rem; }
   }
 </style>
-<noscript><style>.day { background: #f6e7cb; }</style></noscript>
+<!-- without JavaScript there is no picture and nothing to click, so all the text is simply shown -->
+<noscript><style>
+  #win { position: static; height: auto; box-shadow: none; } #win::before { display: none; } #view { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .books { display: block; } .book, .book h3 { display: block; } .book + .book { margin-top: 1.8rem; } .book::before { content: attr(data-tag); color: var(--soft); }
+  .book[data-at]::before { content: attr(data-at); } .book[data-at][data-when]::before { content: attr(data-at) ", " attr(data-when); } #contact { background: #f6e7cb; }
+</style></noscript>
 </head>
-<body>
+<body id="top">
 
 <div class="stage" id="sky" role="img" aria-label="A long landscape. It begins before dawn at Bala Hisar Fort in Peshawar, under the Khyber hills, follows a road into the sunrise, and ends on a snowy morning in Indiana with the Basilica, the Golden Dome and the Touchdown Jesus library across a lake."></div>
 <div class="stage" id="land" aria-hidden="true"></div>
 
-    <header class="hero">
-      <nav aria-label="Main">
-        <ul>
-          <li><a href="#journey">Background</a></li>
-          <li><a href="#experience">Experience</a></li>
-          <li><a href="#research">Research</a></li>
-          <li><a href="#tools">AI methods</a></li>
-          <li><a href="#contact">Contact</a></li>
-        </ul>
-      </nav>
-      <h1><span>Mamoor</span> <span>Ali Khan</span></h1>
-      <p class="lead">Research Manager, Kellogg Institute, University of Notre Dame</p>
-      <p class="role">I manage fieldwork and quantitative analysis on legislative behavior, political participation and public services, and develop reproducible AI methods.</p>
-      <ul class="links" aria-label="CV and contact">
-        <li><a href="https://www.dropbox.com/scl/fi/l1b0zx35sj032045oajtc/cvmak.pdf?rlkey=9a55m6v82eoqxasv9vf0yxcin&amp;dl=0" target="_blank" rel="noopener">CV</a></li>
-        <li><a href="mailto:skhan24@nd.edu">skhan24@nd.edu</a></li>
-        <li><a href="https://linkedin.com/in/mamoor-ali-khan-5106a9171/?skipRedirect=true" target="_blank" rel="noopener">LinkedIn</a></li>
-        <li><a href="https://github.com/Mamooralikhan/super-RA" target="_blank" rel="noopener">GitHub</a></li>
-        <li><a href="https://www.instagram.com/adventourist1/" target="_blank" rel="noopener">Travel photographs</a></li>
-      </ul>
-      <div class="foot" id="foot">
-        <p>Bala Hisar Fort, Peshawar</p>
-        <!-- TEMPORARY (added Dec 2026): remove this line when the course is no longer new. The permanent entry is under Training. -->
-        <p>New in December 2026: <a href="https://credsverse.com/credentials/df172d8b-7f79-4da3-a83a-be54fb391048?preview=1" target="_blank" rel="noopener">BREAD-IGC PhD-level course in political economy</a></p>
-      </div>
-    </header>
-
-    <main>
-    <section class="sec" id="journey" aria-labelledby="h-journey">
-      <div class="in">
-        <div class="part">
-          <div class="aside">
-            <h2 id="h-journey">Background</h2>
-            <img src="images/profile.jpg" width="800" height="800" alt="Mamoor Ali Khan at night, with city lights behind">
-          </div>
-          <div class="body">
-            <p>I came to research from computer science. My career began in 2013 at a pharmaceutical company, where working across structured data and business functions led me to applied quantitative analysis. In product management I used the same methods to inform marketing strategy for over-the-counter medicines.</p>
-            <p>A Master's in Development Studies connected programming and statistics to development research and policy. Field engagements with USAID and UNHCR projects provided the operational grounding. Collaboration with <a href="https://lukesonnet.com/" target="_blank" rel="noopener">Dr. Luke Sonnet</a> set the standards I still apply to research operations: precision, reproducibility and disciplined data management.</p>
-            <p>My technical work since then has centered on panel data construction and OLS-based analysis in multi-country research, including a program of social experiments in Argentina, Bangladesh, India, Kenya, Lebanon, Pakistan and the United States.</p>
-            <p>I am now Research Manager at the <a href="https://kellogg.nd.edu/" target="_blank" rel="noopener">Kellogg Institute, University of Notre Dame</a>. In parallel, I develop AI methods for academic research: structured, command-driven workflows intended to make empirical work reliable and reproducible.</p>
-
-            <h3>Mentors</h3>
-            <div class="mentors">
-              <div>
-                <h4><a href="https://www.miriamgolden.com/" target="_blank" rel="noopener">Dr. Miriam Golden</a></h4>
-                <p>Dr. Golden assigned me leadership roles on major international research projects at a formative stage. Her standards for rigor, precision and intellectual honesty have shaped how I work.</p>
-              </div>
-              <div>
-                <h4><a href="https://saadgulzar.com/" target="_blank" rel="noopener">Dr. Saad Gulzar</a></h4>
-                <p>Dr. Gulzar brought me into projects across his research portfolio and introduced me to scholars at Stanford, Yale and Princeton. That work broadened both my methods and my professional network.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec" id="experience" aria-labelledby="h-work">
-      <div class="in">
-        <div class="part">
-          <h2 id="h-work">Experience</h2>
-          <ul class="jobs body">
-            <li>
-              <h3>Research Manager</h3>
-              <p class="meta">Kellogg Institute, University of Notre Dame. October 2025 to present</p>
-              <p>I lead research operations for teams in Colombia, India, Nepal, Pakistan and the United States. I oversee data collection and management from start to finish on several projects at once, and supervise the coding so that methods stay consistent. I also manage research budgets, report on fund allocation, and contribute to the analytical writing behind academic publications and reports.</p>
-            </li>
-            <li>
-              <h3>Senior Associate</h3>
-              <p class="meta">Princeton University, based in Pakistan. May 2023 to September 2025</p>
-              <p>From Khyber Pakhtunkhwa, I led data analysis and institutional relationships for Princeton's research in Pakistan. I wrote project reports with the principal investigators, piloted and refined survey instruments, and trained and supervised the local field teams. I also set up formal partnerships with the KP Local Government Department and the Election Commission of Pakistan.</p>
-            </li>
-            <li>
-              <h3>Lead Research Manager</h3>
-              <p class="meta">Yale University, based in Pakistan. June 2022 to April 2023</p>
-              <p>I directed a large research program in seven countries: Argentina, Bangladesh, India, Kenya, Lebanon, Pakistan and the United States. I recruited and managed the research managers in each country and oversaw social experiments running at all sites at the same time. I designed the structure that kept communication and data consistent across teams, built the core research database, led the full analysis strategy, and reported the findings to the principal investigators.</p>
-            </li>
-            <li>
-              <h3>Project Manager</h3>
-              <p class="meta">European University Institute, based in Pakistan. October 2018 to May 2022</p>
-              <p>I led political communication and data operations for a study of legislators, working directly with sitting members of provincial assemblies across four provinces. I managed enrollment, developed the local outreach strategy, and collected, verified and validated the data. I also produced the visualizations for senior-level presentations and handled all regulatory filings and compliance documents.</p>
-            </li>
-            <li>
-              <h3>Program Consultant</h3>
-              <p class="meta">USPCASE, USAID. April 2016 to October 2018</p>
-              <p>For the U.S.-Pakistan Center on Advanced Studies in Energy, an academic initiative funded by USAID, I reviewed operations, developed training programs, and wrote analytical reports to support decisions. I presented research at the National and International Conferences on Sustainable Green Technologies in 2016 and 2017.</p>
-            </li>
-            <li>
-              <h3>Assistant Product Manager</h3>
-              <p class="meta">Libra Private Limited. January 2014 to June 2015</p>
-              <p>I analyzed categories, brands and competitors to find consumer trends and guide product strategy. I led cross-functional teams bringing new products to market, coordinating product development, design and software. I managed vendors, evaluated their service, and contributed to supplier manufacturing and technology decisions.</p>
-            </li>
-          </ul>
-        </div>
-
-        <div class="part" id="affiliations">
-          <h2>Affiliations</h2>
-          <ul class="jobs body">
-            <li>
-              <h3>Mentor</h3>
-              <p class="meta"><a href="https://csod10.lums.edu.pk/" target="_blank" rel="noopener">Career Services Office (CSO), LUMS</a>. Since 2025</p>
-              <p>I advise students at the Lahore University of Management Sciences on careers in development research, field operations and policy institutions, drawing on my own experience in academic, multilateral and government-affiliated research.</p>
-            </li>
-            <li>
-              <h3>Data and Research Analyst</h3>
-              <p class="meta"><a href="https://www.cdpr.org.pk/" target="_blank" rel="noopener">Consortium for Development Policy Research (CDPR)</a>. Since 2024</p>
-              <p>I do policy research and quantitative analysis to support evidence-based policy in Pakistan, with a focus on governance, public finance and development outcomes.</p>
-            </li>
-            <li>
-              <h3>Senior Research Associate</h3>
-              <p class="meta"><a href="https://www.cerp.org.pk/" target="_blank" rel="noopener">Center for Economic Research in Pakistan (CERP)</a>. October 2019 to December 2022</p>
-              <p>I managed several large research projects at once, coordinated field teams, and maintained data quality standards for economic and policy research in Pakistan.</p>
-            </li>
-            <li>
-              <h3>Research Associate</h3>
-              <p class="meta">Stanford University. September 2018 to August 2019</p>
-              <p>I provided research and data support for projects led by Dr. Saad Gulzar, contributing to political economy research in Pakistan on legislative behavior and public service delivery.</p>
-            </li>
-          </ul>
-        </div>
-
-        <div class="part" id="credentials">
-          <h2>Training</h2>
-          <ul class="jobs body">
-            <li>
-              <h3>Political Economy</h3>
-              <p class="meta">BREAD-IGC Virtual PhD-Level Course. September to November 2026</p>
-              <p>A twelve-week PhD-level course from the International Growth Centre (IGC) and BREAD, taught by development economists from LSE, Harvard, UC Berkeley, Yale, Stanford, Princeton and the University of Chicago. It covered institutions and historical persistence, state capacity, political agency, bureaucracy and implementation, political selection, conflict and fragility, crime, autocracy, and media and accountability. <a href="https://credsverse.com/credentials/df172d8b-7f79-4da3-a83a-be54fb391048?preview=1" target="_blank" rel="noopener">Verify the credential</a></p>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec day" id="research" aria-labelledby="h-research">
-      <div class="in">
-        <div class="part">
-          <h2 id="h-research">Research</h2>
-          <div class="body">
-            <div class="group">
-              <h3>Independent work</h3>
-              <p>The design, code and documentation of these two projects are my own. Both are released for any research team to adopt and audit.</p>
-              <ul class="works">
-                <li>
-                  <a href="https://github.com/Mamooralikhan/super-RA" target="_blank" rel="noopener">super-RA: A Systematic Framework for AI-Assisted Academic Research</a>
-                  <p class="meta">Mamoor Ali Khan. Open-source research-assistant system (2026)</p>
-                  <p class="note">A systematic approach to how AI can reliably assist academics. One central set of rules holds every skill to the same standard, and references are checked by independent agents.</p>
-                </li>
-                <li>
-                  <a href="https://github.com/Mamooralikhan/punjab-pp-boundaries" target="_blank" rel="noopener">Punjab Provincial Assembly Constituency Boundaries (2018 Delimitation)</a>
-                  <p class="meta">Mamoor Ali Khan. Open geospatial dataset (v2), CC BY 4.0 (2026)</p>
-                  <p class="note">A reconstruction of all 297 Punjab Provincial Assembly constituencies for the 2018 delimitation, which the Election Commission of Pakistan never published as machine-readable boundaries. Every constituency carries a label saying how reliable its boundary is.</p>
-                </li>
-              </ul>
-            </div>
-
-            <div class="group">
-              <h3>Policy design and visualization</h3>
-              <p>An official illustration that translates a complex policy framework for use by government.</p>
-              <ul class="works">
-                <li>
-                  <a href="https://www.dropbox.com/scl/fi/rvruau4xovpwghmruqpqh/Final-SIF.jpg?rlkey=fn3huxzqzhtjbskfxtb3wdz9c&amp;dl=0" target="_blank" rel="noopener">School Improvement Framework Illustration (Punjab 2026)</a>
-                  <p class="meta">Concept by Farah Rehman. Official policy visual adopted by the Government of Punjab</p>
-                  <p class="note">The illustration shows the 2026 policy's shift from teacher-centric metrics to child-centric learning outcomes.</p>
-                </li>
-              </ul>
-            </div>
-
-            <div class="group">
-              <h3>Studies I worked on as Project Director</h3>
-              <p>On this and the next two groups of studies, the principal investigators are the authors. I was the lead technical executor: data cleaning, statistical analysis in R, field operations and institutional relationships, over nearly a decade. As Project Director I ran the full research cycle, from survey instruments and large-scale data collection to cleaning and preliminary analysis.</p>
-              <ul class="works">
-                <li>
-                  <a href="https://www.dropbox.com/scl/fi/dvhpeg778crdrwew4f60p/gulzarkhan_goodpoliticians.pdf?rlkey=rerhgpmy1gdnab1bviy7dpv5p&amp;raw=1" target="_blank" rel="noopener">Good Politicians: Experimental Evidence on Motivations for Political Candidacy</a>
-                  <p class="meta">Gulzar, Saad, and Muhammad Yasir Khan. Review of Economic Studies (2024)</p>
-                </li>
-                <li>
-                  <a href="https://www.dropbox.com/scl/fi/ww85o8gmd9sgwrux0rh0o/GulzarMousa_Gender.pdf?rlkey=nttjwi11jmojultkz447fquv9&amp;raw=1" target="_blank" rel="noopener">Random Acts of Kindness? How Gender Shapes Helping Behaviors Around the World</a>
-                  <p class="meta">Gulzar, Saad, and Salma Mousa. Science (2024)</p>
-                </li>
-                <li>
-                  <a href="https://www.dropbox.com/s/27eonmxfdoxr6bs/gulzarkhansonnet_pk.pdf?raw=1" target="_blank" rel="noopener">Pessimistic Beliefs of Norms: Descriptive Findings on Women's Political Participation</a>
-                  <p class="meta">Gulzar, Saad, Luke Sonnet, and Muhammad Yasir Khan. Working Paper (2020)</p>
-                </li>
-                <li>
-                  <a href="https://www.dropbox.com/s/27eonmxfdoxr6bs/gulzarkhansonnet_pk.pdf?raw=1" target="_blank" rel="noopener">Norms, Beliefs, and Networks: Descriptive Findings on Women's Political Participation</a>
-                  <p class="meta">Gulzar, Saad, Luke Sonnet, and Muhammad Yasir Khan. Working Paper (2020)</p>
-                </li>
-              </ul>
-            </div>
-
-            <div class="group">
-              <h3>Studies I managed in Pakistan</h3>
-              <p>As Country Project Manager I ran the Pakistan side of multi-country projects: collecting data from legislators, protecting its integrity, and working with senior government and institutional stakeholders.</p>
-              <ul class="works">
-                <li>
-                  <a href="https://www.miriamgolden.com/research" target="_blank" rel="noopener">Preferences for Redistribution of Legislators: Survey Evidence from Three Countries</a>
-                  <p class="meta">Ferroni, Matteo F., and Miriam A. Golden. Working Paper (2025)</p>
-                </li>
-                <li>
-                  <a href="https://www.miriamgolden.com/research" target="_blank" rel="noopener">Strong Support, Weak Policies: Views on Corruption of Citizens and Legislators</a>
-                  <p class="meta">Ferroni, Matteo F., Raymond Fisman, and Miriam Golden. Working Paper (2025)</p>
-                </li>
-              </ul>
-            </div>
-
-            <div class="group">
-              <h3>Studies I supported with data and analysis</h3>
-              <p>I led the technical work: R programming, large-scale data cleaning, web scraping and database management. I also coordinated field activities, including parliamentary workshops and international governance conferences.</p>
-              <ul class="works">
-                <li>
-                  <a href="https://www.dropbox.com/scl/fi/bfklqn3u2ifhl5fsngqno/GoldenGulzarSonnet_Capacity.pdf?rlkey=86t9r06hsjur8zs43l7enwdh1&amp;raw=1" target="_blank" rel="noopener">Political Responsiveness, Information Provision, and Capacity Gaps</a>
-                  <p class="meta">Golden, Miriam, Saad Gulzar, and Luke Sonnet. Comparative Political Studies (2025)</p>
-                </li>
-                <li>
-                  <a href="https://www.cambridge.org/core/journals/british-journal-of-political-science/article/global-legislators-database-characteristics-of-national-legislators-in-the-worlds-democracies/0ED2D5A1E7B1673ADB124E14E8F1DA7D" target="_blank" rel="noopener">The Global Legislators Database: Characteristics of National Legislators in the World's Democracies</a>
-                  <p class="meta">Carnes, Nicholas, Joshua Ferrer, Miriam Golden, Esme Lillywhite, Noam Lupu, and Eugenia Nazrullaeva. British Journal of Political Science (2025)</p>
-                </li>
-                <li>
-                  <a href="https://www.miriamgolden.com/research" target="_blank" rel="noopener">Effects on Reelection Rates of the Introduction of Merit Civil Service Appointments in US States</a>
-                  <p class="meta">Golden, Miriam, Eugenia Nazrullaeva, and Dylan Potts. Working Paper (2025)</p>
-                </li>
-                <li>
-                  <a href="https://www.dropbox.com/scl/fi/yq4q8nkin3jgeqaqen07z/CallenGulzarHasanainKhanRezaee_Personalities.pdf?rlkey=x1mwrszeyd7lrdnwnoi8f7owg&amp;raw=1" target="_blank" rel="noopener">Personalities and Public Sector Performance: Evidence from a Health Experiment in Pakistan</a>
-                  <p class="meta">Callen, Michael, Saad Gulzar, Ali Hasanain, Muhammad Yasir Khan, and Arman Rezaee. Economic Development and Cultural Change (2025)</p>
-                </li>
-                <li>
-                  <a href="https://eos.wzb.eu/ipi/shiny-covid-crowdsourcing/" target="_blank" rel="noopener">The Model Challenges: Gathering, Aggregating, and Evaluating Covid Mortality Models</a>
-                  <p class="meta">Golden, Miriam A., Tara Slough, Haoyu Zhai, et al. Working Paper (2025)</p>
-                </li>
-                <li>
-                  <a href="https://doi.org/10.1017/XPS.2023.28" target="_blank" rel="noopener">Inaccurate Forecasting of a Randomized Controlled Trial</a>
-                  <p class="meta">Ahrenshop, Mats, Miriam Golden, Saad Gulzar, and Luke Sonnet. Journal of Experimental Political Science (2024)</p>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec day" id="tools" aria-labelledby="h-tools">
-      <div class="in">
-        <div class="part">
-          <h2 id="h-tools">AI methods</h2>
-          <div class="body">
-            <p>This work addresses a specific problem: how to make AI a reliable operational partner in academic research, rather than a general-purpose tool. The premise is that AI performs best when its instructions are precise, bounded, and tied to clear professional standards.</p>
-            <p>The method is the Claude Skill, a markdown command that has Claude Code carry out one research task in set phases, stopping for the researcher's approval along the way. Each skill holds the rules of the job, such as data integrity, file structure and documentation, so the task runs cleanly and can be repeated. I publish them as open-source repositories that any research team can adopt, audit and build on.</p>
-
-            <h3>super-RA</h3>
-            <p>A research-assistant system for empirical social science. One central set of rules installs into a project and holds every skill to the same standard: read freely, act only on explicit approval, and never state a source without a link that actually resolves. It is designed for researchers working with foundations, multilateral institutions and policy organizations.</p>
-            <dl class="terms">
-              <div><dt class="cmd">/replication-repo <span>available</span></dt><dd>Builds a complete, self-contained replication package from an existing project, with standard file paths, cleaned datasets, and documentation that meets journal and funder requirements.</dd></div>
-              <div><dt class="cmd">/ref-check <span>available</span></dt><dd>Audits every reference in a paper in three tiers. An Assistant fetches each source, an independent Associate re-clicks every link, and a PI tier rules on author order and currency, so no agent grades its own work. Citations are rendered through the paper's own .bst, and the run produces two HTML audit reports.</dd></div>
-              <div><dt class="cmd">/coding-agent <span>in development</span></dt><dd>Standardizes analysis code so it can be reproduced across R and Stata.</dd></div>
-              <div><dt class="cmd">/lit-review <span>in development</span></dt><dd>Writes targeted literature reviews around a specific research question.</dd></div>
-              <div><dt class="cmd">/peer-review <span>in development</span></dt><dd>Writes structured referee reports that follow journal standards.</dd></div>
-            </dl>
-            <p><a href="https://github.com/Mamooralikhan/super-RA" target="_blank" rel="noopener">super-RA on GitHub</a>, open source under the MIT License</p>
-
-            <h3>punjab-pp-boundaries</h3>
-            <p>Punjab's 297 Provincial Assembly constituencies had no open vector boundaries under the 2018 delimitation. The ECP released them only as raster map panels and Form-7 text. I rebuilt a 2018 layer with a fully reproducible Python pipeline, starting from a clean 2013 shapefile and 30,679 GPS polling-station records. It keeps two inferences apart, renumbering all 297 seats and updating the boundaries of the 165 seats in changed districts, and records how reliable each one is on every feature.</p>
-            <ol class="steps">
-              <li>Read the official 2018 codes (PP-1 to PP-297) from the 297 ECP constituency pages, and sort Punjab's 36 districts into stable or changed by seat count. Eighteen changed.</li>
-              <li>Match every GPS polling station to the 2013 polygons, then assign 2018 codes to 2013 codes in each district with the Hungarian algorithm. This replaced version 1's centroid-distance matching, which had swapped labels in several stable districts.</li>
-              <li>Keep the 2013 polygon for the 132 seats in stable districts. In changed districts, build Voronoi cells for the 106 seats with GPS coverage (positional error roughly 200 to 1,000 m), and flag the other 59 as 2013 placeholders, not administrative lines.</li>
-              <li>Merge everything into one GeoPackage and run validation checks that stop the run on any error. Every feature carries its source, assignment_method, gps_validated and overlap_pct.</li>
-              <li>Check the 48 weakest assignments by hand against the ECP Form-7 document. Three were corrected. The raw ECP inputs are never rewritten.</li>
-            </ol>
-            <p>Version 2 followed an independent review that corrected label errors in version 1 and pared back its overstated claims. In all, 69 assignments were corrected.</p>
-            <p class="meta">Output: punjab_pp_2018.gpkg, EPSG:4326, 297 features. Data CC BY 4.0, code MIT. Built with Python 3.9, GeoPandas, GDAL / Rasterio, OpenCV, Shapely / Scipy, Tesseract OCR and scikit-image.</p>
-            <p><a href="https://github.com/Mamooralikhan/punjab-pp-boundaries" target="_blank" rel="noopener">punjab-pp-boundaries on GitHub</a></p>
-          </div>
-        </div>
-      </div>
-    </section>
-    </main>
-
-<footer class="sec day" id="contact">
-  <div class="in">
-    <p class="meta">Notre Dame, Indiana</p>
-    <h2>Contact</h2>
-    <a class="mail" href="mailto:skhan24@nd.edu">skhan24@nd.edu</a>
-    <ul class="links">
+<header class="hero">
+  <nav aria-label="Main"><ul>
+    <li><a href="#background">Background</a></li><li><a href="#experience">Experience</a></li><li><a href="#research">Research</a></li><li><a href="#tools">AI methods</a></li><li><a href="#contact">Contact</a></li>
+  </ul></nav>
+  <div class="who">
+    <h1><span>Mamoor</span> <span>Ali Khan</span></h1>
+    <img class="face" src="images/profile.jpg" width="800" height="800" alt="Mamoor Ali Khan at night, with city lights behind">
+    <p class="lead">Research Manager, Kellogg Institute, University of Notre Dame</p>
+    <p class="role">I manage fieldwork and quantitative analysis on legislative behavior, political participation and public services, and develop reproducible AI methods.</p>
+    <ul class="links" aria-label="CV and contact">
       <li><a href="https://www.dropbox.com/scl/fi/l1b0zx35sj032045oajtc/cvmak.pdf?rlkey=9a55m6v82eoqxasv9vf0yxcin&amp;dl=0" target="_blank" rel="noopener">CV</a></li>
+      <li><a href="mailto:skhan24@nd.edu">skhan24@nd.edu</a></li>
       <li><a href="https://linkedin.com/in/mamoor-ali-khan-5106a9171/?skipRedirect=true" target="_blank" rel="noopener">LinkedIn</a></li>
       <li><a href="https://github.com/Mamooralikhan/super-RA" target="_blank" rel="noopener">GitHub</a></li>
-      <li><a href="https://www.instagram.com/adventourist1/" target="_blank" rel="noopener">Travel photographs, @adventourist1</a></li>
+      <li><a href="https://www.instagram.com/adventourist1/" target="_blank" rel="noopener">Travel photographs</a></li>
     </ul>
-    <div class="base meta">
-      <p>&copy; 2026 Mamoor Ali Khan</p>
-      <p><a href="#top">Back to top</a></p>
-    </div>
   </div>
-</footer>
+  <div class="foot">
+    <p>Bala Hisar Fort, Peshawar</p>
+    <!-- TEMPORARY (added Dec 2026): remove this line when the course is no longer new. The permanent entry is under Affiliations and training. -->
+    <p>New in December 2026: <a href="https://credsverse.com/credentials/df172d8b-7f79-4da3-a83a-be54fb391048?preview=1" target="_blank" rel="noopener">BREAD-IGC PhD-level course in political economy</a></p>
+  </div>
+</header>
+
+<div id="run"><div id="win">
+  <canvas id="lens" aria-hidden="true"></canvas>
+  <nav class="bar" id="bar" aria-label="Sections">
+    <div class="secs"><a href="#background">Background</a><a href="#experience">Experience</a><a href="#research">Research</a><a href="#tools">AI methods</a></div>
+    <div class="more">
+      <a href="https://www.dropbox.com/scl/fi/l1b0zx35sj032045oajtc/cvmak.pdf?rlkey=9a55m6v82eoqxasv9vf0yxcin&amp;dl=0" target="_blank" rel="noopener">CV</a>
+      <a href="https://linkedin.com/in/mamoor-ali-khan-5106a9171/?skipRedirect=true" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+  <div id="view"><main id="text">
+
+    <section class="sec" id="background" data-menu="background"><div class="top"><h2>Background</h2><div>
+      <p>I came to research from computer science. My career began in 2013 at a pharmaceutical company, where working across structured data and business functions led me to applied quantitative analysis. A Master's in Development Studies connected programming and statistics to development research and policy. I am now Research Manager at the <a href="https://kellogg.nd.edu/" target="_blank" rel="noopener">Kellogg Institute, University of Notre Dame</a>, and in parallel I develop AI methods for academic research.</p>
+      <p>My mentors are <a href="https://www.miriamgolden.com/" target="_blank" rel="noopener">Dr. Miriam Golden</a> and <a href="https://saadgulzar.com/" target="_blank" rel="noopener">Dr. Saad Gulzar</a>. Collaboration with <a href="https://lukesonnet.com/" target="_blank" rel="noopener">Dr. Luke Sonnet</a> set the standards I still apply: precision, reproducibility and disciplined data management.</p>
+    </div></div></section>
+
+    <section class="sec" id="experience" data-menu="experience"><h2>Experience</h2><div class="books">
+      <article class="book" data-yr="2025" data-at="Kellogg Institute, University of Notre Dame" data-when="October 2025 to present"><h3>Research Manager</h3><p>I lead research operations for teams in Colombia, India, Nepal, Pakistan and the United States. I oversee data collection and management from start to finish on several projects at once, and supervise the coding so that methods stay consistent. I also manage research budgets, report on fund allocation, and contribute to the analytical writing behind academic publications and reports.</p></article>
+      <article class="book" data-yr="2023" data-at="Princeton University, based in Pakistan" data-when="May 2023 to September 2025"><h3>Senior Associate</h3><p>From Khyber Pakhtunkhwa, I led data analysis and institutional relationships for Princeton's research in Pakistan. I wrote project reports with the principal investigators, piloted and refined survey instruments, and trained and supervised the local field teams. I also set up formal partnerships with the KP Local Government Department and the Election Commission of Pakistan.</p></article>
+      <article class="book" data-yr="2022" data-at="Yale University, based in Pakistan" data-when="June 2022 to April 2023"><h3>Lead Research Manager</h3><p>I directed a large research program in seven countries: Argentina, Bangladesh, India, Kenya, Lebanon, Pakistan and the United States. I recruited and managed the research managers in each country and oversaw social experiments running at all sites at the same time. I designed the structure that kept communication and data consistent across teams, built the core research database, led the full analysis strategy, and reported the findings to the principal investigators.</p></article>
+      <article class="book" data-yr="2018" data-at="European University Institute, based in Pakistan" data-when="October 2018 to May 2022"><h3>Project Manager</h3><p>I led political communication and data operations for a study of legislators, working directly with sitting members of provincial assemblies across four provinces. I managed enrollment, developed the local outreach strategy, and collected, verified and validated the data. I also produced the visualizations for senior-level presentations and handled all regulatory filings and compliance documents.</p></article>
+      <article class="book" data-yr="2016" data-at="USPCASE, USAID" data-when="April 2016 to October 2018"><h3>Program Consultant</h3><p>For the U.S.-Pakistan Center on Advanced Studies in Energy, an academic initiative funded by USAID, I reviewed operations, developed training programs, and wrote analytical reports to support decisions. I presented research at the National and International Conferences on Sustainable Green Technologies in 2016 and 2017.</p></article>
+      <article class="book" data-yr="2014" data-at="Libra Private Limited" data-when="January 2014 to June 2015"><h3>Assistant Product Manager</h3><p>I analyzed categories, brands and competitors to find consumer trends and guide product strategy. I led cross-functional teams bringing new products to market, coordinating product development, design and software. I managed vendors, evaluated their service, and contributed to supplier manufacturing and technology decisions.</p></article>
+    </div></section>
+
+    <section class="sec" id="affiliations" data-menu="experience"><h2>Affiliations and training</h2><div class="books">
+      <article class="book" data-yr="2026" data-at="BREAD-IGC Virtual PhD-Level Course" data-when="September to November 2026"><h3>Political Economy</h3><p>A twelve-week PhD-level course from the International Growth Centre (IGC) and BREAD, taught by development economists from LSE, Harvard, UC Berkeley, Yale, Stanford, Princeton and the University of Chicago. It covered institutions and historical persistence, state capacity, political agency, bureaucracy and implementation, political selection, conflict and fragility, crime, autocracy, and media and accountability. <a href="https://credsverse.com/credentials/df172d8b-7f79-4da3-a83a-be54fb391048?preview=1" target="_blank" rel="noopener">Verify the credential</a></p></article>
+      <article class="book" data-yr="2025" data-at="Career Services Office (CSO), LUMS" data-link="https://csod10.lums.edu.pk/" data-when="Since 2025"><h3>Mentor</h3><p>I advise students at the Lahore University of Management Sciences on careers in development research, field operations and policy institutions, drawing on my own experience in academic, multilateral and government-affiliated research.</p></article>
+      <article class="book" data-yr="2024" data-at="Consortium for Development Policy Research (CDPR)" data-link="https://www.cdpr.org.pk/" data-when="Since 2024"><h3>Data and Research Analyst</h3><p>I do policy research and quantitative analysis to support evidence-based policy in Pakistan, with a focus on governance, public finance and development outcomes.</p></article>
+      <article class="book" data-yr="2019" data-at="Center for Economic Research in Pakistan (CERP)" data-link="https://www.cerp.org.pk/" data-when="October 2019 to December 2022"><h3>Senior Research Associate</h3><p>I managed several large research projects at once, coordinated field teams, and maintained data quality standards for economic and policy research in Pakistan.</p></article>
+      <article class="book" data-yr="2018" data-at="Stanford University" data-when="September 2018 to August 2019"><h3>Research Associate</h3><p>I provided research and data support for projects led by Dr. Saad Gulzar, contributing to political economy research in Pakistan on legislative behavior and public service delivery.</p></article>
+    </div></section>
+
+    <section class="sec" id="research" data-menu="research"><h2>Research</h2><div class="books">
+      <article class="book" data-tag="2 projects"><h3>Independent work</h3>
+        <p class="intro">The design, code and documentation of these two projects are my own. Both are released for any research team to adopt and audit.</p>
+        <ul class="list">
+          <li><p class="title"><a href="https://github.com/Mamooralikhan/super-RA" target="_blank" rel="noopener">super-RA: A Systematic Framework for AI-Assisted Academic Research</a></p><p class="meta">Mamoor Ali Khan. Open-source research-assistant system (2026)</p><p class="note">A systematic approach to how AI can reliably assist academics. One central set of rules holds every skill to the same standard, and references are checked by independent agents.</p></li>
+          <li><p class="title"><a href="https://github.com/Mamooralikhan/punjab-pp-boundaries" target="_blank" rel="noopener">Punjab Provincial Assembly Constituency Boundaries (2018 Delimitation)</a></p><p class="meta">Mamoor Ali Khan. Open geospatial dataset (v2), CC BY 4.0 (2026)</p><p class="note">A reconstruction of all 297 Punjab Provincial Assembly constituencies for the 2018 delimitation, which the Election Commission of Pakistan never published as machine-readable boundaries. Every constituency carries a label saying how reliable its boundary is.</p></li>
+        </ul></article>
+      <article class="book" data-tag="1 visual" data-short="Policy design"><h3>Policy design and visualization</h3>
+        <p class="intro">An official illustration that translates a complex policy framework for use by government.</p>
+        <ul class="list"><li><p class="title"><a href="https://www.dropbox.com/scl/fi/rvruau4xovpwghmruqpqh/Final-SIF.jpg?rlkey=fn3huxzqzhtjbskfxtb3wdz9c&amp;dl=0" target="_blank" rel="noopener">School Improvement Framework Illustration (Punjab 2026)</a></p><p class="meta">Concept by Farah Rehman. Official policy visual adopted by the Government of Punjab</p></li></ul>
+        <p>The illustration shows the 2026 policy's shift from teacher-centric metrics to child-centric learning outcomes.</p></article>
+      <article class="book" data-tag="4 papers" data-short="As Project Director"><h3>Studies I worked on as Project Director</h3>
+        <p class="intro">On this and the next two groups of studies, the principal investigators are the authors. I was the lead technical executor: data cleaning, statistical analysis in R, field operations and institutional relationships, over nearly a decade. As Project Director I ran the full research cycle, from survey instruments and large-scale data collection to cleaning and preliminary analysis.</p>
+        <ul class="list">
+          <li><p class="title"><a href="https://www.dropbox.com/scl/fi/dvhpeg778crdrwew4f60p/gulzarkhan_goodpoliticians.pdf?rlkey=rerhgpmy1gdnab1bviy7dpv5p&amp;raw=1" target="_blank" rel="noopener">Good Politicians: Experimental Evidence on Motivations for Political Candidacy</a></p><p class="meta">Gulzar, Saad, and Muhammad Yasir Khan. Review of Economic Studies (2024)</p></li>
+          <li><p class="title"><a href="https://www.dropbox.com/scl/fi/ww85o8gmd9sgwrux0rh0o/GulzarMousa_Gender.pdf?rlkey=nttjwi11jmojultkz447fquv9&amp;raw=1" target="_blank" rel="noopener">Random Acts of Kindness? How Gender Shapes Helping Behaviors Around the World</a></p><p class="meta">Gulzar, Saad, and Salma Mousa. Science (2024)</p></li>
+          <li><p class="title"><a href="https://www.dropbox.com/s/27eonmxfdoxr6bs/gulzarkhansonnet_pk.pdf?raw=1" target="_blank" rel="noopener">Pessimistic Beliefs of Norms: Descriptive Findings on Women's Political Participation</a></p><p class="meta">Gulzar, Saad, Luke Sonnet, and Muhammad Yasir Khan. Working Paper (2020)</p></li>
+          <li><p class="title"><a href="https://www.dropbox.com/s/27eonmxfdoxr6bs/gulzarkhansonnet_pk.pdf?raw=1" target="_blank" rel="noopener">Norms, Beliefs, and Networks: Descriptive Findings on Women's Political Participation</a></p><p class="meta">Gulzar, Saad, Luke Sonnet, and Muhammad Yasir Khan. Working Paper (2020)</p></li>
+        </ul></article>
+      <article class="book" data-tag="2 papers" data-short="Managed in Pakistan"><h3>Studies I managed in Pakistan</h3>
+        <p class="intro">As Country Project Manager I ran the Pakistan side of multi-country projects: collecting data from legislators, protecting its integrity, and working with senior government and institutional stakeholders.</p>
+        <ul class="list">
+          <li><p class="title"><a href="https://www.miriamgolden.com/research" target="_blank" rel="noopener">Preferences for Redistribution of Legislators: Survey Evidence from Three Countries</a></p><p class="meta">Ferroni, Matteo F., and Miriam A. Golden. Working Paper (2025)</p></li>
+          <li><p class="title"><a href="https://www.miriamgolden.com/research" target="_blank" rel="noopener">Strong Support, Weak Policies: Views on Corruption of Citizens and Legislators</a></p><p class="meta">Ferroni, Matteo F., Raymond Fisman, and Miriam Golden. Working Paper (2025)</p></li>
+        </ul></article>
+      <article class="book" data-tag="6 papers" data-short="Data and analysis"><h3>Studies I supported with data and analysis</h3>
+        <p class="intro">I led the technical work: R programming, large-scale data cleaning, web scraping and database management. I also coordinated field activities, including parliamentary workshops and international governance conferences.</p>
+        <ul class="list">
+          <li><p class="title"><a href="https://www.dropbox.com/scl/fi/bfklqn3u2ifhl5fsngqno/GoldenGulzarSonnet_Capacity.pdf?rlkey=86t9r06hsjur8zs43l7enwdh1&amp;raw=1" target="_blank" rel="noopener">Political Responsiveness, Information Provision, and Capacity Gaps</a></p><p class="meta">Golden, Miriam, Saad Gulzar, and Luke Sonnet. Comparative Political Studies (2025)</p></li>
+          <li><p class="title"><a href="https://www.cambridge.org/core/journals/british-journal-of-political-science/article/global-legislators-database-characteristics-of-national-legislators-in-the-worlds-democracies/0ED2D5A1E7B1673ADB124E14E8F1DA7D" target="_blank" rel="noopener">The Global Legislators Database: Characteristics of National Legislators in the World's Democracies</a></p><p class="meta">Carnes, Nicholas, Joshua Ferrer, Miriam Golden, Esme Lillywhite, Noam Lupu, and Eugenia Nazrullaeva. British Journal of Political Science (2025)</p></li>
+          <li><p class="title"><a href="https://www.miriamgolden.com/research" target="_blank" rel="noopener">Effects on Reelection Rates of the Introduction of Merit Civil Service Appointments in US States</a></p><p class="meta">Golden, Miriam, Eugenia Nazrullaeva, and Dylan Potts. Working Paper (2025)</p></li>
+          <li><p class="title"><a href="https://www.dropbox.com/scl/fi/yq4q8nkin3jgeqaqen07z/CallenGulzarHasanainKhanRezaee_Personalities.pdf?rlkey=x1mwrszeyd7lrdnwnoi8f7owg&amp;raw=1" target="_blank" rel="noopener">Personalities and Public Sector Performance: Evidence from a Health Experiment in Pakistan</a></p><p class="meta">Callen, Michael, Saad Gulzar, Ali Hasanain, Muhammad Yasir Khan, and Arman Rezaee. Economic Development and Cultural Change (2025)</p></li>
+          <li><p class="title"><a href="https://eos.wzb.eu/ipi/shiny-covid-crowdsourcing/" target="_blank" rel="noopener">The Model Challenges: Gathering, Aggregating, and Evaluating Covid Mortality Models</a></p><p class="meta">Golden, Miriam A., Tara Slough, Haoyu Zhai, et al. Working Paper (2025)</p></li>
+          <li><p class="title"><a href="https://doi.org/10.1017/XPS.2023.28" target="_blank" rel="noopener">Inaccurate Forecasting of a Randomized Controlled Trial</a></p><p class="meta">Ahrenshop, Mats, Miriam Golden, Saad Gulzar, and Luke Sonnet. Journal of Experimental Political Science (2024)</p></li>
+        </ul></article>
+    </div></section>
+
+    <section class="sec" id="tools" data-menu="tools"><h2>AI methods</h2><div class="books">
+      <article class="book" data-tag="Approach"><h3>The method</h3>
+        <p class="intro">This work addresses a specific problem: how to make AI a reliable operational partner in academic research, rather than a general-purpose tool. The premise is that AI performs best when its instructions are precise, bounded, and tied to clear professional standards.</p>
+        <p>The method is the Claude Skill, a markdown command that has Claude Code carry out one research task in set phases, stopping for the researcher's approval along the way. Each skill holds the rules of the job, such as data integrity, file structure and documentation, so the task runs cleanly and can be repeated. I publish them as open-source repositories that any research team can adopt, audit and build on.</p></article>
+      <article class="book" data-tag="System" data-at="Research-assistant system" data-when="MIT License"><h3>super-RA</h3><p>A research-assistant system for empirical social science. One central set of rules installs into a project and holds every skill to the same standard: read freely, act only on explicit approval, and never state a source without a link that actually resolves. It is designed for researchers working with foundations, multilateral institutions and policy organizations. <a href="https://github.com/Mamooralikhan/super-RA" target="_blank" rel="noopener">super-RA on GitHub</a></p></article>
+      <article class="book" data-tag="Skill" data-at="super-RA skill" data-when="Available"><h3>/replication-repo</h3><p>Builds a complete, self-contained replication package from an existing project, with standard file paths, cleaned datasets, and documentation that meets journal and funder requirements.</p></article>
+      <article class="book" data-tag="Skill" data-at="super-RA skill" data-when="Available"><h3>/ref-check</h3><p>Audits every reference in a paper in three tiers. An Assistant fetches each source, an independent Associate re-clicks every link, and a PI tier rules on author order and currency, so no agent grades its own work. Citations are rendered through the paper's own .bst, and the run produces two HTML audit reports.</p></article>
+      <article class="book" data-tag="3 skills" data-at="super-RA skills"><h3>In development</h3><ul class="list">
+        <li><p class="cmd">/coding-agent</p><p>Standardizes analysis code so it can be reproduced across R and Stata.</p></li>
+        <li><p class="cmd">/lit-review</p><p>Writes targeted literature reviews around a specific research question.</p></li>
+        <li><p class="cmd">/peer-review</p><p>Writes structured referee reports that follow journal standards.</p></li></ul></article>
+      <article class="book" data-tag="Dataset" data-at="Open geospatial dataset, version 2" data-when="CC BY 4.0" data-short="Punjab boundaries"><h3>punjab-pp-boundaries</h3>
+        <p>Punjab's 297 Provincial Assembly constituencies had no open vector boundaries under the 2018 delimitation. The ECP released them only as raster map panels and Form-7 text. I rebuilt a 2018 layer with a fully reproducible Python pipeline, starting from a clean 2013 shapefile and 30,679 GPS polling-station records. It keeps two inferences apart, renumbering all 297 seats and updating the boundaries of the 165 seats in changed districts, and records how reliable each one is on every feature. <a href="https://github.com/Mamooralikhan/punjab-pp-boundaries" target="_blank" rel="noopener">punjab-pp-boundaries on GitHub</a></p>
+        <ol class="steps">
+          <li>Read the official 2018 codes (PP-1 to PP-297) from the 297 ECP constituency pages, and sort Punjab's 36 districts into stable or changed by seat count. Eighteen changed.</li>
+          <li>Match every GPS polling station to the 2013 polygons, then assign 2018 codes to 2013 codes in each district with the Hungarian algorithm. This replaced version 1's centroid-distance matching, which had swapped labels in several stable districts.</li>
+          <li>Keep the 2013 polygon for the 132 seats in stable districts. In changed districts, build Voronoi cells for the 106 seats with GPS coverage (positional error roughly 200 to 1,000 m), and flag the other 59 as 2013 placeholders, not administrative lines.</li>
+          <li>Merge everything into one GeoPackage and run validation checks that stop the run on any error. Every feature carries its source, assignment_method, gps_validated and overlap_pct.</li>
+          <li>Check the 48 weakest assignments by hand against the ECP Form-7 document. Three were corrected. The raw ECP inputs are never rewritten.</li>
+        </ol>
+        <p>Version 2 followed an independent review that corrected label errors in version 1 and pared back its overstated claims. In all, 69 assignments were corrected.</p>
+        <p class="meta">Output: punjab_pp_2018.gpkg, EPSG:4326, 297 features. Data CC BY 4.0, code MIT. Built with Python 3.9, GeoPandas, GDAL / Rasterio, OpenCV, Shapely / Scipy, Tesseract OCR and scikit-image.</p></article>
+    </div></section>
+
+  </main></div>
+</div></div>
+
+<footer id="contact"><div class="in">
+  <p class="meta">Notre Dame, Indiana</p>
+  <h2>Contact</h2>
+  <a class="mail" href="mailto:skhan24@nd.edu">skhan24@nd.edu</a>
+  <ul class="links">
+    <li><a href="https://www.dropbox.com/scl/fi/l1b0zx35sj032045oajtc/cvmak.pdf?rlkey=9a55m6v82eoqxasv9vf0yxcin&amp;dl=0" target="_blank" rel="noopener">CV</a></li>
+    <li><a href="https://linkedin.com/in/mamoor-ali-khan-5106a9171/?skipRedirect=true" target="_blank" rel="noopener">LinkedIn</a></li>
+    <li><a href="https://github.com/Mamooralikhan/super-RA" target="_blank" rel="noopener">GitHub</a></li>
+    <li><a href="https://www.instagram.com/adventourist1/" target="_blank" rel="noopener">Travel photographs, @adventourist1</a></li>
+  </ul>
+  <div class="base"><p>&copy; 2026 Mamoor Ali Khan</p><p><a href="#top">Back to top</a></p></div>
+</div></footer>
 
 <script>
 "use strict";
 /* ============================================================
-   1. HELPERS: random numbers, noise, colour, shapes
+   1. HELPERS
    ============================================================ */
-const LAND_W = 5060, H = 1000, SUN = 760;
-const TONE_W = 4800; /* the stretch over which the ground turns from night to snow */
-
+const LAND_W = 5060, H = 1000, SUN = 760, TONE_W = 4800;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -462,7 +332,6 @@ function ridged(x, s) {
   return v / n;
 }
 const wav = (x, f, s) => (noise1(x * f, s) - .5) * 2;
-
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const css = (c, a = 1) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${a})`;
 const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
@@ -473,7 +342,6 @@ function ramp(st, u) {
     if (u <= st[i][0]) return mix(st[i - 1][1], st[i][1], (u - st[i - 1][0]) / (st[i][0] - st[i - 1][0]));
   return st[st.length - 1][1];
 }
-/* a fill that changes along the journey, left to right */
 function along(ctx, stops) {
   const st = prep(stops), g = ctx.createLinearGradient(0, 0, TONE_W, 0);
   for (let i = 0; i <= 24; i++) g.addColorStop(i / 24, css(ramp(st, i / 24)));
@@ -504,7 +372,6 @@ function ribbon(P) {
   });
   return l.concat(r.reverse());
 }
-/* a thin sliver, pointed at both ends (birds, reeds) */
 function sliver(c, x, y, a, L, w, col) {
   const dx = Math.cos(a), dy = Math.sin(a), mx = x + dx * L * .42, my = y + dy * L * .42;
   c.fillStyle = col; c.beginPath(); c.moveTo(x, y);
@@ -513,7 +380,7 @@ function sliver(c, x, y, a, L, w, col) {
 }
 
 /* ============================================================
-   2. SCENE: where everything stands (1000 tall, 5060 long)
+   2. SCENE. 5060 units wide, 1000 high
    ============================================================ */
 const HILLS = [
   { base: 694, amp: 330, f: .0019, s: 14, end: [1250, 2800] },
@@ -536,8 +403,6 @@ function under(fn, x0, x1, bottom, step = 7) {
 const MOUND = catmull([[205, 846], [262, 800], [318, 772], [480, 765], [800, 765], [965, 771], [1034, 798], [1110, 846]]);
 const ROAD = ribbon([[592, 770, 12], [640, 800, 22], [780, 826, 34], [1080, 834, 38], [1480, 812, 32], [1860, 776, 22], [2160, 744, 13], [2380, 716, 7], [2540, 698, 2]]);
 const LAKE = catmull([[2985, 892], [3030, 858], [3110, 820], [3260, 790], [3500, 780], [4000, 776], [4500, 777], [LAND_W, 774]]).concat([[LAND_W, 940], [2985, 940]]);
-
-/* a drawing is a list of shapes, each with a role that decides its colour */
 function group() {
   const L = [];
   return {
@@ -552,8 +417,6 @@ function archPts(x, yb, w, h) {
   for (let i = 1; i < 7; i++) { const t = Math.PI - i * Math.PI / 7; a.push([x + r * Math.cos(t), yb - h + r - r * Math.sin(t)]); }
   a.push([x + r, yb - h + r], [x + r, yb]); return a;
 }
-
-/* Bala Hisar: two tiers of battered brick wall with bastions, on its mound */
 const FORT = (() => {
   const g = group();
   const merlons = (x0, x1, y, w, gap) => { for (let x = x0; x + w <= x1 + .5; x += w + gap) g.r("brick", x, y - 8, x + w, y + 1); };
@@ -580,8 +443,6 @@ const FORT = (() => {
   [334, 432, 528, 656, 754, 852, 950].forEach(x => bastion(x, 664, 780, 25, 32));
   return g;
 })();
-
-/* low houses at the foot of the fort, lamps still on */
 const HOUSES = (() => {
   const g = group(), r = rng(8);
   [[30, 74], [96, 58], [148, 70], [1004, 62], [1060, 78], [1132, 56], [1184, 66]].forEach(([x, w]) => {
@@ -598,11 +459,8 @@ const POPLARS = [[172, 850, 190], [204, 852, 226], [238, 850, 168], [986, 850, 2
     for (let k = 0; k <= 22; k++) { const t = k / 22, q = w * Math.pow(Math.sin(Math.PI * Math.pow(t, .62)), .8) * (.86 + .28 * noise1(k * .9, i + 5)); l.push([x - q, y - 8 - t * h]); r.push([x + q, y - 8 - t * h]); }
     return l.concat(r.reverse());
   });
-
-/* Main Building and the Golden Dome */
 const DOME_AT = 4150;
 const DOME = (() => {
-  /* the sun comes up on the right, so the three Indiana buildings have their shaded side on the left */
   const g = group(), s = 1.2, X = DOME_AT, Y = 737, T = p => [X + p[0] * s, Y - p[1] * s];
   const P = (role, a) => g.p(role, a.map(T));
   const R = (role, x0, y0, x1, y1) => P(role, [[x0, y1], [x1, y1], [x1, y0], [x0, y0]]);
@@ -637,8 +495,6 @@ const DOME = (() => {
   P("snowSh", [[-40, 0], [-24, 13], [24, 13], [40, 0]]);
   return g;
 })();
-
-/* Basilica of the Sacred Heart */
 const SPIRE_AT = 3600;
 const BASILICA = (() => {
   const g = group(), s = 1.25, X = SPIRE_AT, Y = 739, T = p => [X + p[0] * s, Y - p[1] * s];
@@ -660,9 +516,6 @@ const BASILICA = (() => {
   g.l("gold", [T([0, 334]), T([0, 356])], 2.4); g.l("gold", [T([-5, 348]), T([5, 348])], 2.4);
   return g;
 })();
-
-/* Hesburgh Library: a tall plain tower on a wide base, with the Word of Life mural
-   ("Touchdown Jesus") on its face. Mural colours are given shape by shape. */
 const LIB_AT = 4690;
 const LIBRARY = (() => {
   const g = group(), X = LIB_AT, Y = 739;
@@ -674,19 +527,15 @@ const LIBRARY = (() => {
   R("stone2", -165, 0, 165, 58); R("stone2Sh", -165, 0, -142, 58);
   R("dark", -134, 13, 152, 45); for (let x = -120; x < 148; x += 14) R("stone2", x, 13, x + 3.4, 45);
   R("roof", -170, 57, 170, 64); R("snow", -170, 64, 170, 69);
-
-  /* mural: 122 wide, 250 tall, starting 96 above the ground */
   const W2 = 61, UP = 96, HI = 250;
   R("stone2Sh", -W2 - 4, UP - 4, W2 + 4, UP + HI + 4);
   const art = (col, a) => P("art", a.map(p => [p[0], Math.max(0, p[1]) + UP]), { col });
   const box = (col, x0, y0, x1, y1) => art(col, [[x0, y1], [x1, y1], [x1, y0], [x0, y0]]);
   const disc = (col, x, y, rx, ry = rx) => { const a = []; for (let i = 0; i < 20; i++) { const t = i / 20 * Math.PI * 2; a.push([x + rx * Math.cos(t), y + ry * Math.sin(t)]); } art(col, a); };
   box("#b67f4d", -W2, 0, W2, HI);
-  /* light fanning out from the halo to the edges of the wall */
   const C = 208, edge = t => { const c = Math.cos(t), s = Math.sin(t), k = Math.min(c ? W2 / Math.abs(c) : 1e9, s > 0 ? (HI - C) / s : s < 0 ? -C / s : 1e9); return [c * k, C + s * k]; };
   for (let i = 0; i < 24; i += 2) { const a = [[0, C]]; for (let q = 0; q <= 6; q++) a.push(edge((i + q / 6) / 24 * Math.PI * 2)); art("#cd9a5f", a); }
   box("#6e5350", -W2, 0, W2, 104); box("#4c4a55", -W2, 0, W2, 56);
-
   const CREAM = "#fbf1da", FOLD = "#e3d0a9", SKIN = "#dfae82", HAIR = "#533527";
   [-1, 1].forEach(s => {
     const m = a => a.map(p => [p[0] * s, p[1]]);
@@ -701,8 +550,6 @@ const LIBRARY = (() => {
   box("#b4543f", -1.8, C + 11, 1.8, C + 18); box("#b4543f", -18, C - 1.8, -10.5, C + 1.8); box("#b4543f", 10.5, C - 1.8, 18, C + 1.8);
   disc(HAIR, 0, C + .5, 9, 10.5); art(HAIR, [[-9, C], [9, C], [10.5, C - 13], [-10.5, C - 13]]);
   disc(SKIN, 0, C - .5, 5.6, 7.6); art(HAIR, [[-5.4, C - 3], [5.4, C - 3], [3.4, C - 11], [0, C - 13.5], [-3.4, C - 11]]);
-
-  /* saints and scholars gathered below, row in front of row */
   const ROBES = ["#d8a45c", "#54727f", "#f0deb8", "#a65641", "#3f5a60", "#c9a97b", "#7c8f95"], FACES = ["#e6bf95", "#b98560", "#8d5d45", "#d6a679"];
   let k = 0;
   const person = (x, yb, h) => {
@@ -715,7 +562,6 @@ const LIBRARY = (() => {
   [-50, -33.3, -16.7, 0, 16.7, 33.3, 50].forEach(x => person(x, -18, 50));
   return g;
 })();
-
 const CONIFERS = [[3262, 748, 84], [3300, 746, 112], [3700, 746, 98], [3752, 748, 128], [3806, 747, 88], [4486, 746, 118], [4532, 748, 86]].map(([x, y, h]) => {
   const l = [], r = [], n = 7; for (let k = 0; k < n; k++) { const t = k / n, w = h * .24 * (1 - t); l.push([x - w, y - t * h], [x - w * .45, y - (t + .1) * h]); r.push([x + w, y - t * h + 2], [x + w * .45, y - (t + .1) * h]); }
   return l.concat([[x, y - h]], r.reverse());
@@ -745,21 +591,11 @@ const PRINTS = (() => {
   return o;
 })();
 const REEDS = (() => { const r = rng(61), o = []; [[3290, 70], [4400, 90], [4560, 60]].forEach(([x, w]) => { for (let i = 0; i < 24; i++) { const q = x + (r() - .5) * 2 * w; o.push([q, nearTop(q) + 8, 24 + r() * 44, (r() - .5) * .5]); } }); return o; })();
-/* stars stay faint where the name and introduction sit */
 const STARS = (() => { const r = rng(70), o = []; for (let i = 0; i < 260; i++) { const x = Math.pow(r(), 1.3) * 2100, y = 20 + r() * 520; let s = .8 + Math.pow(r(), 5) * 2.8; if (r() <= smooth(500, 2100, x) + smooth(280, 560, y) * .8) continue; if (x < 1000 && y > 70 && y < 480) s = Math.min(s, .8); o.push([x, y, s]); } return o; })();
-/* old moon before sunrise, its lit edge turned toward the coming sun */
-const MOON = (() => {
-  const o = [], th = .62, R = 27, x = 1500, y = 322, f = (k, a) => { const u = R * k * Math.cos(a), v = R * Math.sin(a); return [x + u * Math.cos(th) - v * Math.sin(th), y + u * Math.sin(th) + v * Math.cos(th)]; };
-  for (let i = 0; i <= 20; i++) o.push(f(1, lerp(-Math.PI / 2, Math.PI / 2, i / 20)));
-  for (let i = 1; i < 20; i++) o.push(f(.66, lerp(Math.PI / 2, -Math.PI / 2, i / 20)));
-  return o;
-})();
 
 /* ============================================================
    3. DRAWING
    ============================================================ */
-/* the sky through the morning, 0 = night, 1 = day. It stays dark enough for cream text up to .46
-   and is light enough for dark text from .62 on; the sunrise is what happens in between */
 const DAWN = {
   top: prep([[0, "#0b1f30"], [.3, "#15324a"], [.46, "#25465a"], [.54, "#5f868e"], [.62, "#a6c3c4"], [1, "#b4d3de"]]),
   mid: prep([[0, "#1b4054"], [.3, "#38495a"], [.46, "#5f5460"], [.54, "#c08a72"], [.62, "#f0d4aa"], [1, "#deebe7"]]),
@@ -771,8 +607,7 @@ const COL = {
   stone: "#7f97a1", stoneSh: "#6b8592", stone2: "#9fb3ba", stone2Sh: "#879da7", roof: "#567080", roofLt: "#6d8794", dark: "#4d6675",
   gold: "#ecb03a", goldSh: "#c98828", goldLt: "#fde59c", snow: "#f6f9f6", snowSh: "#dbe6e6"
 };
-const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.round(w); c.height = Math.round(h); return c; };
-/* fine grain so the flat colours do not band */
+const canvas = (w, h, name = "") => { const c = document.createElement("canvas"); c.width = Math.round(w); c.height = Math.round(h); c.className = name; return c; };
 const DUST = (() => {
   const c = canvas(256, 256), x = c.getContext("2d"), d = x.createImageData(256, 256);
   for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() > .5 ? 255 : 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = Math.random() * (v ? 7 : 9); }
@@ -782,11 +617,12 @@ function grain(ctx) {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "source-atop";
   ctx.fillStyle = ctx.createPattern(DUST, "repeat"); ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();
 }
-
-function drawSun(ctx, late) {
-  const c = SUN / 2, g = ctx.createRadialGradient(c, c, 50, c, c, c), k = hex(late ? "#fdeec2" : "#f58a55");
-  g.addColorStop(0, css(k, .85)); g.addColorStop(.35, css(k, .34)); g.addColorStop(1, css(k, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, SUN, SUN);
-  ctx.fillStyle = late ? "#fff3cf" : "#f2603c"; ctx.beginPath(); ctx.arc(c, c, 66, 0, 7); ctx.fill();
+function drawSun(ctx, late, soft) {
+  const c = SUN / 2, g = ctx.createRadialGradient(c, c, soft ? 0 : 50, c, c, c), k = hex(late ? "#fdeec2" : "#f58a55");
+  if (soft) { g.addColorStop(0, late ? "rgba(255,243,207,1)" : "rgba(242,96,60,1)"); g.addColorStop(.12, late ? "rgba(255,243,207,.92)" : "rgba(242,96,60,.9)"); g.addColorStop(.3, css(k, .46)); g.addColorStop(.5, css(k, .24)); }
+  else { g.addColorStop(0, css(k, .85)); g.addColorStop(.35, css(k, .34)); }
+  g.addColorStop(1, css(k, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, SUN, SUN);
+  if (!soft) { ctx.fillStyle = late ? "#fff3cf" : "#f2603c"; ctx.beginPath(); ctx.arc(c, c, 66, 0, 7); ctx.fill(); }
 }
 function drawLand(ctx) {
   const r = rng(150), W = LAND_W;
@@ -795,8 +631,6 @@ function drawLand(ctx) {
   const branches = (S, c) => { ctx.lineCap = "round"; ctx.strokeStyle = c; S.forEach(([a, b, d, e, w]) => { ctx.lineWidth = Math.max(.8, w); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(d, e); ctx.stroke(); }); };
   const haze = a => { ctx.save(); const g = ctx.createLinearGradient(0, 560, 0, 720), c = hex("#8b6a68"); g.addColorStop(0, css(c, 0)); g.addColorStop(1, css(c, a)); ctx.globalCompositeOperation = "source-atop"; ctx.fillStyle = g; ctx.fillRect(0, 560, 2900, 160); ctx.restore(); };
   const shine = (x, w, c, n) => { ctx.fillStyle = c; for (let i = 0; i < n; i++) { const y = 784 + i / n * 116, q = w * (.4 + r() * .6), h = 1.6 + i / n * 2.4, z = x + (r() - .5) * w * .4; ctx.beginPath(); ctx.ellipse(z, y, q, h * .5, 0, 0, 7); ctx.fill(); } };
-
-  /* back to front */
   const slopes = [[[0, "#46606f"], [.25, "#86706c"], [.55, "#e09c72"]], [[0, "#2f4f61"], [.22, "#63605f"], [.48, "#bf7f5c"]], [[0, "#203f52"], [.2, "#464f55"], [.4, "#935f48"]]];
   HILLS.forEach((m, i) => { fill(under(x => hillTop(m, x), -12, m.end[1] + 60, 790), along(ctx, slopes[i])); if (i < 2) haze(.5 - i * .12); });
   fill(under(plainTop, -12, W + 12, 860, 14), along(ctx, [[0, "#2a4757"], [.22, "#6b5f58"], [.4, "#c9875a"], [.54, "#ecb877"], [.64, "#f3dfba"], [.76, "#e6eeea"], [1, "#e4eeee"]]));
@@ -819,110 +653,211 @@ function drawLand(ctx) {
   BIRDS.forEach(([x, y, s, k]) => { sliver(ctx, x, y, Math.PI + .5 - k * .5, s, 1.2, "#3b4a55"); sliver(ctx, x, y, -.5 + k * .4, s * 1.1, 1.2, "#3b4a55"); });
   grain(ctx);
 }
+/* a small copy of a picture, softened by three passes of averaging: what frosted glass shows */
+function soften(src, u, r) {
+  const w = Math.round(LAND_W * u), h = Math.round(H * u), c = canvas(w, h), x = c.getContext("2d", { willReadFrequently: true });
+  x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, w, h);
+  const img = x.getImageData(0, 0, w, h), d = img.data, n = w * h; let a = new Float32Array(n * 4), b = new Float32Array(n * 4);
+  for (let i = 0; i < n * 4; i += 4) { const q = d[i + 3] / 255; a[i] = d[i] * q; a[i + 1] = d[i + 1] * q; a[i + 2] = d[i + 2] * q; a[i + 3] = d[i + 3]; }
+  const R = Math.max(1, Math.round(r * u)), run = (from, to, lines, len, step, jump) => {
+    for (let l = 0; l < lines; l++) for (let ch = 0; ch < 4; ch++) {
+      const o = l * jump * 4 + ch, at = i => from[o + clamp(i, 0, len - 1) * step * 4]; let s = 0;
+      for (let i = -R; i <= R; i++) s += at(i);
+      for (let i = 0; i < len; i++) { to[o + i * step * 4] = s / (2 * R + 1); s += at(i + R + 1) - at(i - R); }
+    }
+  };
+  for (let k = 0; k < 3; k++) { run(a, b, h, w, 1, w); run(b, a, w, h, w, 1); }
+  for (let i = 0; i < n * 4; i += 4) { const q = a[i + 3] / 255 || 1; d[i] = a[i] / q; d[i + 1] = a[i + 1] / q; d[i + 2] = a[i + 2] / q; d[i + 3] = a[i + 3]; }
+  const out = canvas(w, h); out.getContext("2d").putImageData(img, 0, 0); return out;
+}
 
 /* ============================================================
-   4. SCROLLING
+   4. THE SHELVES
    ============================================================ */
-const $ = id => document.getElementById(id), narrow = matchMedia("(max-width: 59.99rem)");
-let art = null, unit = 1, painted = -1, M = null;
+const $ = id => document.getElementById(id), body = document.body, win = $("win"), view = $("view"), text = $("text"), run = $("run"), lens = $("lens"), bar = $("bar");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const el = (tag, name, ...kids) => { const e = document.createElement(tag); if (name) e.className = name; e.append(...kids); return e; };
+let M = null, here = -1;
+const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
 
-/* straight-line steps between keyframes [[position, value], ...] */
+/* every book is built the same way: a cover to click, and a page with place and date on the left and the text on the right */
+const SHELVES = [...document.querySelectorAll(".books")].map(box => {
+  const books = [...box.children].map(it => {
+    const { yr, tag, at, when, link, short } = it.dataset, h3 = it.querySelector("h3"), intro = it.querySelector(".intro"), name = short || h3.textContent;
+    const cue = el("span", "cue"), cover = el("button", "cover", el("span", "yr", yr || tag || ""), el("span", "name", name), cue); cover.type = "button"; cue.ariaHidden = "true"; h3.replaceChildren(cover); h3.remove();
+    const head = el("div", "head");
+    if (at) { const p = el("p", "meta"); if (link) { const a = el("a", "", at); a.href = link; a.target = "_blank"; a.rel = "noopener"; p.append(a); } else p.append(at); head.append(p); }
+    if (when) head.append(el("p", "meta", when)); if (intro) head.append(intro);
+    const page = el("div", "page", head, el("div", "main", ...it.childNodes));
+    it.append(h3, page); return { it, cover, cue, page };
+  });
+  return { box, books, at: 0, id: box.closest(".sec").id };
+});
+function mark(s) {
+  s.books.forEach((b, i) => { const on = i === s.at; b.it.classList.toggle("open", on); b.cover.setAttribute("aria-expanded", String(on)); b.cue.textContent = on ? "Shown below" : "Read more"; });
+}
+/* all covers in one row where they fit, otherwise three or two in a row. If a long word is wider than its cover, the names on that shelf get a little smaller */
+function arrange() {
+  const u = rem(), least = view.clientHeight < 22 * u ? 6.4 : 8.8; /* a phone held sideways has little height, so there one row counts for more */
+  SHELVES.forEach(s => {
+    const n = s.books.length, w = s.box.clientWidth, set = (k, v) => s.box.style.setProperty(k, v);
+    set("--cols", w / n >= least * u ? n : w / 3 >= 5.8 * u ? 3 : 2); s.box.classList.toggle("twin", w >= 40 * u); set("--fit", 1);
+    const tight = Math.max(...s.books.map(b => { const e = b.cover.querySelector(".name"); return e.scrollWidth / e.clientWidth; })); if (tight > 1) set("--fit", Math.max(.8, .99 / tight).toFixed(3));
+  });
+}
+/* the one rule: a click on a cover shows its text. If the text would be out of sight, the shelf slides up to make room */
+function open(s, i) {
+  if (i !== s.at) { s.at = i; mark(s); reach(); follow(); wake(); }
+  const v = view.getBoundingClientRect(), p = s.books[i].page.getBoundingClientRect(), u = rem();
+  if (s.box.getBoundingClientRect().top >= Math.max(v.top, 0) + 4 && p.top + Math.min(p.height, 9 * u) <= Math.min(v.bottom, innerHeight)) return;
+  /* the heading goes to the top. On a very small screen the covers alone can fill the window, then it slides on until the text shows */
+  const text0 = p.top - text.getBoundingClientRect().top, to = Math.max(PLACES.find(q => q.id === s.id).at, text0 + Math.min(p.height, 9 * u, .6 * v.height) + 1.6 * u - v.height);
+  scrollTo({ top: Math.ceil(M.y0 + Math.min(to, M.over)), behavior: calm.matches ? "instant" : "smooth" });
+}
+SHELVES.forEach(mark);
+
+/* ============================================================
+   5. THE TEXT. It moves exactly as far as the page is scrolled
+   ============================================================ */
+const PLACES = [...document.querySelectorAll("#text .sec")].map(e => ({ el: e, id: e.id, menu: e.dataset.menu, at: 0 }));
+const put = (e, name, v) => { const k = "_" + name; if (e[k] !== v) { e[k] = v; e.style[name] = v; } };
+const show = (e, opacity) => { put(e, "visibility", opacity > .002 ? "inherit" : "hidden"); put(e, "opacity", opacity.toFixed(3)); };
+const deep = () => scrollY - M.y0;
+const spot = p => M.y0 + Math.min(p.at, M.over);
+function follow() {
+  put(text, "transform", `translate3d(0,${-clamp(deep(), 0, M.over)}px,0)`);
+  let k = 0; while (k < PLACES.length - 1 && PLACES[k + 1].at <= deep() + M.near) k++; if (deep() >= M.over - 2) k = PLACES.length - 1;
+  if (k === here) return; here = k; bar.querySelectorAll(".secs a").forEach(a => a.setAttribute("aria-current", String(a.hash === "#" + PLACES[k].menu)));
+}
+/* how far the text can run. Measured again whenever a book changes its height */
+function reach() {
+  if (!M) return; const u = rem();
+  text.style.paddingBottom = Math.ceil(Math.max(3.2 * u, view.clientHeight - 1.2 * u - PLACES[PLACES.length - 1].el.offsetHeight)) + "px"; /* the last heading can reach the top like the others */
+  M.over = Math.max(0, text.offsetHeight - view.clientHeight); run.style.height = win.offsetHeight + M.over + "px"; M.end = document.documentElement.scrollHeight - innerHeight;
+  const t = text.getBoundingClientRect().top; /* only now: a new length can move the window */
+  PLACES.forEach(p => { p.at = Math.max(0, p.el.getBoundingClientRect().top - t - 1.2 * u); });
+  M.goal = [M.end, spot(PLACES.find(p => p.id === "research")), M.y0 + M.over]; if (!M.span) M.span = M.goal; /* the picture eases from span to goal, so a longer text never makes it jump */
+}
+function go(id, keys, behavior = calm.matches ? "instant" : "smooth") {
+  if (id === "top" || id === "contact") return scrollTo({ top: id === "top" ? 0 : M.end, behavior });
+  const p = PLACES.find(q => q.id === id); if (!p) return; scrollTo({ top: Math.ceil(spot(p)), behavior });
+  if (keys) { const h = p.el.querySelector("h2"); h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); return go(a.hash.slice(1), e.detail === 0); }
+  const cover = e.target.closest(".cover"); if (cover) for (const s of SHELVES) { const i = s.books.findIndex(b => b.cover === cover); if (i >= 0) return open(s, i); }
+});
+/* with the Tab key: whatever gets the focus is brought into the window */
+text.addEventListener("focusin", e => {
+  const r = e.target.getBoundingClientRect(), v = view.getBoundingClientRect(); if (e.target.matches(":focus-visible") && (r.top < v.top + 8 || r.bottom > v.bottom - 30)) scrollBy({ top: r.top - v.top - .3 * v.height, behavior: "instant" });
+});
+/* Page Down and the space bar move by what the window shows, so no line is skipped */
+let keyTo = 0, keyAt = -1e9;
+addEventListener("keydown", e => {
+  const up = e.key === "PageUp" || (e.key === " " && e.shiftKey), down = e.key === "PageDown" || (e.key === " " && !e.shiftKey);
+  if (!(up || down) || e.metaKey || e.ctrlKey || e.altKey || (e.key === " " && e.target.closest("a, button"))) return;
+  const from = performance.now() - keyAt < 600 ? keyTo : scrollY; if (up ? from <= M.y0 + 1 || from > M.y0 + M.over + 1 : from < M.y0 - 1 || from >= M.y0 + M.over - 1) return;
+  e.preventDefault(); keyAt = performance.now(); keyTo = clamp(from + (up ? -1 : 1) * Math.round(view.clientHeight * .84), Math.ceil(M.y0), Math.ceil(M.y0 + M.over));
+  scrollTo({ top: keyTo, behavior: calm.matches ? "instant" : "smooth" });
+});
+
+/* ============================================================
+   6. THE PICTURE. It follows the page with a slight glide
+   ============================================================ */
+let art = null, unit = 1, painted = -1, lit = 0, day = false;
 function frames(L, y) {
   if (y <= L[0][0]) return L[0][1];
   for (let i = 1; i < L.length; i++) if (y <= L[i][0]) return lerp(L[i - 1][1], L[i][1], (y - L[i - 1][0]) / Math.max(1, L[i][0] - L[i - 1][0]));
   return L[L.length - 1][1];
 }
-/* where the sections are, and what time of morning it is when each of them is read */
 function measure() {
-  const at = id => { const b = $(id).getBoundingClientRect(); return { top: b.top + scrollY, bottom: b.bottom + scrollY }; };
-  const vh = $("sky").clientHeight, vw = $("sky").clientWidth, end = document.documentElement.scrollHeight - vh;
-  const bg = at("journey"), ex = at("experience"), re = at("research"), to = at("tools");
-  M = { vh, vw, end, text: $("research").querySelector(".body").getBoundingClientRect().right / vw };
-  /* on the first screen the land is drawn small enough for the fort's flag to stay below the links */
+  body.classList.add("still"); arrange();
+  const vh = $("sky").clientHeight, vw = $("sky").clientWidth, stick = parseFloat(getComputedStyle(win).top), box = win.getBoundingClientRect(), u = rem();
+  M = { vh, vw, stick, y0: run.getBoundingClientRect().top + scrollY - stick, over: 0, near: .3 * view.clientHeight, w: box.width, h: win.offsetHeight, left: box.left, end: 0 }; reach();
+  M.zoom = clamp((1 - (stick + M.h) / vh) / .706 + .01, .4, .68); /* the spire and the dome stay clear of the window */
   M.start = clamp((vh - document.querySelector(".hero .links").getBoundingClientRect().bottom - scrollY - 14) / (vh * .54), .58, .9);
-  M.time = [[0, 0], [bg.top - .6 * vh, .06], [bg.bottom - .4 * vh, .26], [ex.bottom - .3 * vh, .46], [re.top - .55 * vh, .62], [re.bottom - .4 * vh, .82], [to.bottom - .4 * vh, .95], [end, 1]];
+  requestAnimationFrame(() => body.classList.remove("still"));
 }
-
-/* how finely the picture has to be drawn for this window */
 const fineness = () => clamp(M.vh * (devicePixelRatio || 1) / H, .8, innerWidth > 900 ? 1.6 : 1.15);
 function draw() {
   unit = fineness();
-  const sheet = (w, h, fn) => { const c = canvas(w * unit, h * unit), x = c.getContext("2d"); x.scale(unit, unit); fn(x); return c; };
-  const named = (w, h, name) => { const c = canvas(w, h); c.className = name; return c; };
-  art = { air: named(4, 256, "air"), veil: named(128, 128, "veil"), stars: canvas(1, 1), early: sheet(SUN, SUN, x => drawSun(x, false)), late: sheet(SUN, SUN, x => drawSun(x, true)), land: sheet(LAND_W, H, drawLand) };
-  /* a second copy for the hours before sunrise, with the snow at the far end still in shadow */
+  const sheet = (w, h, fn, u = unit) => { const c = canvas(w * u, h * u), x = c.getContext("2d"); x.scale(u, u); fn(x); return c; };
+  art = { air: canvas(4, 256, "air"), veil: canvas(4, 128, "veil"), stars: canvas(1, 1), early: sheet(SUN, SUN, x => drawSun(x, false)), late: sheet(SUN, SUN, x => drawSun(x, true)), land: sheet(LAND_W, H, drawLand) };
   art.dusk = sheet(LAND_W, H, x => {
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(art.land, 0, 0); x.restore(); x.globalCompositeOperation = "source-atop";
     const g = x.createLinearGradient(1500, 0, 3300, 0), c = hex("#2a3a4c"); g.addColorStop(0, css(c, 0)); g.addColorStop(1, css(c, .8)); x.fillStyle = g; x.fillRect(0, 0, LAND_W, H);
   });
   $("sky").replaceChildren(art.air, art.stars, art.early, art.late); $("land").replaceChildren(art.veil, art.land, art.dusk);
+  art.soft = { land: soften(art.land, .2, 20), dusk: soften(art.dusk, .2, 20), early: sheet(SUN, SUN, x => drawSun(x, false, true), .35), late: sheet(SUN, SUN, x => drawSun(x, true, true), .35) };
 }
 function drawStars() {
   const { vw, vh } = M, d = Math.min(2, devicePixelRatio || 1), c = art.stars, x = c.getContext("2d"); c.width = vw * d; c.height = vh * d; c.style.width = vw + "px"; c.style.height = vh + "px"; x.scale(d, d);
   STARS.forEach(([a, b, s]) => { x.fillStyle = `rgba(250,240,220,${.36 + s * .16})`; x.beginPath(); x.arc(a / 2100 * vw, b / 560 * vh * .6, s * .7, 0, 7); x.fill(); });
-  const at = Math.max(.9, M.text + .045); if (at > .97) return; /* the moon hangs beside the text, where there is room for it */
-  x.translate(vw * at, vh * .22); x.scale(.8, .8); x.translate(-1500, -322); x.fillStyle = "#f8ecd2"; path(x, MOON); x.fill();
 }
-/* the colour of the sky, and of the haze over it, at one moment of the morning */
+const column = (x, c, y0, y1) => { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, c[0]); g.addColorStop(.5 / .84, c[1]); g.addColorStop(1, c[2]); return g; };
 function paintAir(p) {
   if (Math.abs(p - painted) < .0006) return; painted = p;
-  const c = ["top", "mid", "low"].map(k => css(ramp(DAWN[k], p)));
-  const column = (x, y0, y1) => { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, c[0]); g.addColorStop(.5 / .84, c[1]); g.addColorStop(1, c[2]); return g; };
-  const a = art.air.getContext("2d", { willReadFrequently: true }); a.fillStyle = column(a, 0, 256 * .84); a.fillRect(0, 0, 4, 256);
-  /* the haze covers 45% to 90% of the window: clear at 46%, solid at 60%. On wide screens
-     it ends where the text ends, so that the sun can come up beside it */
-  const v = art.veil.getContext("2d", { willReadFrequently: true }), at = q => (q - .45) / .45 * 128;
-  v.globalCompositeOperation = "copy"; v.fillStyle = column(v, at(0), at(.84)); v.fillRect(0, 0, 128, 128); v.globalCompositeOperation = "destination-in";
-  const fade = g => { for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, `rgba(0,0,0,${smooth(0, 6, i)})`); v.fillStyle = g; v.fillRect(0, 0, 128, 128); };
-  fade(v.createLinearGradient(0, at(.46), 0, at(.6))); if (!narrow.matches) fade(v.createLinearGradient(128 * Math.max(M.text + .08, .93), 0, 128 * M.text, 0));
+  const c = art.tones = ["top", "mid", "low"].map(k => css(ramp(DAWN[k], p)));
+  const a = art.air.getContext("2d", { willReadFrequently: true }); a.fillStyle = column(a, c, 0, 256 * .84); a.fillRect(0, 0, 4, 256);
+  const q = art.veil.getContext("2d", { willReadFrequently: true }), at = z => (z - .45) / .45 * 128;
+  q.globalCompositeOperation = "copy"; q.fillStyle = column(q, c, at(0), at(.84)); q.fillRect(0, 0, 4, 128); q.globalCompositeOperation = "destination-in";
+  const g = q.createLinearGradient(0, at(.46), 0, at(.6)); for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, `rgba(0,0,0,${smooth(0, 6, i)})`); q.fillStyle = g; q.fillRect(0, 0, 4, 128);
 }
-
-/* write a style only when it really changes, and never draw a layer that cannot be seen */
-const put = (el, name, v) => { const k = "_" + name; if (el[k] !== v) { el[k] = v; el.style[name] = v; } };
-const show = (el, opacity) => { put(el, "visibility", opacity > .002 ? "visible" : "hidden"); put(el, "opacity", opacity.toFixed(3)); };
-
-/* where the journey stops, by how much of the land is in view: wide screens hold the Basilica,
-   Dome and library together, narrow ones pass the Dome and finish on the library */
+/* the glass: the softened picture under a tint, dark before sunrise and light after it. It is soft
+   anyway, so a small canvas is enough */
+function drawLens(s) {
+  const { vh, w, h, left } = M, d = .5, top = Math.max(M.stick, M.stick - deep()) - Math.max(0, deep() - M.over);
+  if (top > vh || top + h < 0) return;
+  const W = Math.round(w * d), Hh = Math.round(h * d); if (lens.width !== W || lens.height !== Hh) { lens.width = W; lens.height = Hh; }
+  const x = lens.getContext("2d"), Q = art.soft, z = SUN * s.ks, pic = (i, a, ...at) => { if (a > .002) { x.globalAlpha = a; x.drawImage(i, ...at); } };
+  x.setTransform(d, 0, 0, d, -left * d, -top * d); x.globalAlpha = 1; x.fillStyle = column(x, art.tones, 0, vh * .84); x.fillRect(left, top, w, h);
+  pic(Q.early, s.early, s.sx - z / 2, s.sy - z / 2, z, z); pic(Q.late, s.late, s.sx - z / 2, s.sy - z / 2, z, z);
+  pic(Q.land, s.dark < .998 ? 1 : 0, -s.left * s.k, vh + 2 - s.k * H, LAND_W * s.k, H * s.k); pic(Q.dusk, s.dark, -s.left * s.k, vh + 2 - s.k * H, LAND_W * s.k, H * s.k);
+  x.globalAlpha = 1; x.fillStyle = css(mix(hex("#0c1d2b"), hex("#fffdf7"), lit), lerp(.64, .7, lit)); x.fillRect(left, top, w, h);
+}
 const STOPS = [[460, LIB_AT], [700, 4446], [820, 4420], [1330, 4150], [1700, 4140]];
-
 function place() {
-  if (!art) return;
-  /* 2px taller than the window, so rounding never leaves a line at the bottom */
-  const y = now, { vh, vw, end } = M, full = (vh + 2) / H, p = frames(M.time, y);
-  /* the camera steps back as reading starts and closes in again once the last text has gone up, so
-     the spires stay below the lines. It travels at one steady speed; only the light changes faster
-     at sunrise. In very wide, low windows it steps back less, so that the land still fills them */
-  const zoom = Math.max(lerp(M.start, .66, smooth(0, vh, y)) + .16 * smooth(end - .6 * vh, end, y), vw / full / 4400), k = zoom * full, s = vw / k;
-  const travel = clamp((y - .3 * vh) / Math.max(1, end - .6 * vh)), left = lerp(Math.max(s / 2, 640), Math.min(LAND_W - s / 2, frames(STOPS, s)), travel) - s / 2;
-  const dark = 1 - smooth(.36, .58, p), ks = full * .8, sx = vw * (vw < 700 ? .84 : .955), sy = vh * frames([[0, .7], [.06, .86], [.46, .85], [.62, .5], [1, .13]], p);
-  paintAir(p);
-  show(art.stars, (1 - smooth(.2, .46, p)) * lerp(1, .6, smooth(0, .8 * vh, y)));
-  show(art.late, smooth(.52, .72, p)); show(art.early, 1 - smooth(.72, .86, p));
-  show(art.dusk, dark); put(art.land, "visibility", dark > .998 ? "hidden" : "visible");
-  show($("foot"), 1 - clamp(scrollY / (.22 * vh)));
-  [art.land, art.dusk].forEach(c => c.style.transform = `translate3d(${-left * k}px,${vh + 2 - k * H}px,0) scale(${k / unit})`);
-  [art.early, art.late].forEach(c => c.style.transform = `translate3d(${sx - SUN / 2 * ks}px,${sy - SUN / 2 * ks}px,0) scale(${ks / unit})`);
+  const y = now, { vh, vw, y0 } = M, [end, noon, last] = M.span, full = (vh + 2) / H, p = frames([[0, 0], [y0, .1], [noon - .3 * vh, .46], [noon - .04 * vh, .6], [last, .94], [end, 1]], y), travel = clamp((y - .3 * vh) / Math.max(1, end - .6 * vh));
+  const zoom = Math.max(lerp(M.start, M.zoom, smooth(0, vh, y)) + (.82 - M.zoom) * smooth(end - .6 * vh, end, y), vw / full / 4400), k = zoom * full, s = vw / k;
+  const left = lerp(Math.max(s / 2, 640), Math.min(LAND_W - s / 2, frames(STOPS, s)), travel) - s / 2;
+  const dark = 1 - smooth(.36, .58, p), ks = full * .8, sx = vw * (vw < 700 ? .84 : .955), sy = vh * frames([[0, .7], [.06, .86], [.46, .85], [.62, .5], [1, .13]], p), late = smooth(.52, .72, p), early = 1 - smooth(.72, .86, p);
+  if (day !== p > .52) { day = p > .52; win.classList.toggle("day", day); }
+  paintAir(p); show(art.stars, 1 - smooth(.2, .46, p)); show(art.late, late); show(art.early, early);
+  show(art.dusk, dark); put(art.land, "visibility", dark > .998 ? "hidden" : "visible"); show(art.veil, smooth(M.end - 1.25 * vh, M.end - .9 * vh, scrollY));
+  art.land.style.transform = art.dusk.style.transform = `translate3d(${-left * k}px,${vh + 2 - k * H}px,0) scale(${k / unit})`;
+  art.early.style.transform = art.late.style.transform = `translate3d(${sx - SUN / 2 * ks}px,${sy - SUN / 2 * ks}px,0) scale(${ks / unit})`;
+  drawLens({ k, left, sx, sy, ks, dark, late, early });
 }
-
-/* The picture does not jump with each step of the scroll wheel. It has its own position, "now",
-   which glides towards the place the page has been scrolled to, a little on every frame. */
 let now = 0, moving = false, before = 0;
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
 function glide(t) {
-  const dt = clamp(t - before, 1, 50), gap = scrollY - now; before = t;
-  now = calm.matches || Math.abs(gap) < .25 ? scrollY : now + gap * (1 - Math.exp(-dt / 130));
-  place();
-  if (now === scrollY) moving = false; else requestAnimationFrame(glide);
+  const dt = clamp(t - before, 1, 50), gap = scrollY - now, aim = day ? 1 : 0; before = t;
+  now = calm.matches || Math.abs(gap) < .25 ? scrollY : now + gap * (1 - Math.exp(-dt / 110)); lit = Math.abs(aim - lit) < .004 ? aim : lit + (aim - lit) * (1 - Math.exp(-dt / 130));
+  M.span = M.span.map((v, i) => calm.matches || Math.abs(M.goal[i] - v) < .5 ? M.goal[i] : v + (M.goal[i] - v) * (1 - Math.exp(-dt / 200))); place();
+  if (now === scrollY && lit === (day ? 1 : 0) && M.span.every((v, i) => v === M.goal[i])) moving = false; else requestAnimationFrame(glide);
 }
 function wake() { if (!moving) { moving = true; before = performance.now(); requestAnimationFrame(glide); } }
 function layout() {
   measure(); if (!art || Math.abs(fineness() / unit - 1) > .2) draw();
-  painted = -1; drawStars(); place(); wake();
+  painted = -1; here = -1; drawStars(); now = scrollY; follow(); place(); lit = day ? 1 : 0; place();
 }
-let wait; const later = () => { clearTimeout(wait); wait = setTimeout(layout, 120); };
-addEventListener("scroll", wake, { passive: true });
-addEventListener("resize", later);
-setTimeout(() => { now = scrollY; layout(); new ResizeObserver(later).observe(document.querySelector("main")); }, 0);
+addEventListener("scroll", () => { follow(); wake(); }, { passive: true });
+new ResizeObserver(() => { if (M && !body.classList.contains("still")) { reach(); follow(); wake(); } }).observe(text);
+
+/* a new window size: stay at the section that was being read */
+let wait, held = null, asked = location.hash.slice(1); /* an address that ends in #research opens at Research, unless the visitor has already moved */
+["wheel", "touchmove", "keydown", "click"].forEach(t => addEventListener(t, () => { asked = ""; }, { passive: true, once: true }));
+addEventListener("hashchange", () => go(location.hash.slice(1), false, "instant"));
+const hold = () => { if (!held && M) held = { p: deep() > -.5 * M.vh && deep() < M.over + 4 ? PLACES[Math.max(0, here)] : null }; };
+function settle() {
+  const h = held; held = null; measure(); if (asked) go(asked, false, "instant"); else if (h && h.p) scrollTo({ top: Math.ceil(spot(h.p)), behavior: "instant" });
+  if (document.readyState === "complete") asked = ""; layout();
+}
+const later = e => {
+  if (e && e.type === "resize" && M && $("sky").clientWidth === M.vw && $("sky").clientHeight === M.vh) return; /* only the address bar of a phone moved */
+  hold(); clearTimeout(wait); wait = setTimeout(settle, 120);
+};
+addEventListener("resize", later); addEventListener("load", later); if (document.fonts) document.fonts.ready.then(later);
+setTimeout(layout, 0);
 </script>
 </body>
 </html>
