@@ -51,7 +51,7 @@
   .hero nav ul { display: flex; flex-wrap: wrap; gap: .3rem 1.7rem; font: 500 1.15rem/1.4 var(--say); }
   .hero nav a { text-decoration-color: transparent; padding: .25rem 0; display: inline-block; }
   .hero nav a:hover { text-decoration-color: var(--mark); }
-  h1 { font-weight: 700; font-size: clamp(3.4rem, 7.8vw, 7.4rem); line-height: .95; letter-spacing: -.015em; margin-top: clamp(1.4rem, 7.5vh, 5rem); margin-left: -.04em; }
+  h1 { font-weight: 700; font-size: clamp(3.4rem, 7.8vw, 7.4rem); line-height: .95; letter-spacing: -.015em; margin-top: clamp(1.2rem, 5.5vh, 4.5rem); margin-left: -.04em; }
   .lead { font-size: clamp(1.3rem, 1.9vw, 1.72rem); line-height: 1.32; max-width: 30em; margin-top: 1.1rem; }
   .role { font: 400 clamp(1.08rem, 1.25vw, 1.22rem)/1.4 var(--say); max-width: 38em; margin-top: .7rem; }
   .foot { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 3rem; font: 400 1.05rem/1.4 var(--say); }
@@ -114,6 +114,9 @@
     h1 { margin-top: 1.1rem; }
     .lead { font-size: 1.24rem; margin-top: .8rem; }
     .role { margin-top: .5rem; }
+    .hero .links { column-gap: 1.1rem; margin-top: .9rem; }
+    /* low phone screens put these lines over the fort, so the ground is drawn up behind them */
+    .foot { margin: auto calc(-1 * var(--side)) -1.5rem; padding: 3rem var(--side) 1.5rem; background: linear-gradient(rgba(17, 30, 41, 0), rgb(17, 30, 41) 3rem); }
   }
   @media print {
     .stage { display: none; }
@@ -141,6 +144,13 @@
       <h1><span>Mamoor</span> <span>Ali Khan</span></h1>
       <p class="lead">Research Manager, Kellogg Institute, University of Notre Dame</p>
       <p class="role">I manage fieldwork and quantitative analysis on legislative behavior, political participation and public services, and develop reproducible AI methods.</p>
+      <ul class="links" aria-label="CV and contact">
+        <li><a href="https://www.dropbox.com/scl/fi/l1b0zx35sj032045oajtc/cvmak.pdf?rlkey=9a55m6v82eoqxasv9vf0yxcin&amp;dl=0" target="_blank" rel="noopener">CV</a></li>
+        <li><a href="mailto:skhan24@nd.edu">skhan24@nd.edu</a></li>
+        <li><a href="https://linkedin.com/in/mamoor-ali-khan-5106a9171/?skipRedirect=true" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://github.com/Mamooralikhan/super-RA" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://www.instagram.com/adventourist1/" target="_blank" rel="noopener">Travel photographs</a></li>
+      </ul>
       <div class="foot" id="foot">
         <p>Bala Hisar Fort, Peshawar</p>
         <!-- TEMPORARY (added Dec 2026): remove this line when the course is no longer new. The permanent entry is under Training. -->
@@ -592,11 +602,11 @@ const POPLARS = [[172, 850, 190], [204, 852, 226], [238, 850, 168], [986, 850, 2
 /* Main Building and the Golden Dome */
 const DOME_AT = 4150;
 const DOME = (() => {
-  /* x is mirrored, which puts the shaded side on the right */
-  const g = group(), s = 1.2, X = DOME_AT, Y = 737, T = p => [X - p[0] * s, Y - p[1] * s];
+  /* the sun comes up on the right, so the three Indiana buildings have their shaded side on the left */
+  const g = group(), s = 1.2, X = DOME_AT, Y = 737, T = p => [X + p[0] * s, Y - p[1] * s];
   const P = (role, a) => g.p(role, a.map(T));
   const R = (role, x0, y0, x1, y1) => P(role, [[x0, y1], [x1, y1], [x1, y0], [x0, y0]]);
-  const A = (x, y, w, h) => g.p("dark", archPts(X - x * s, Y - y * s, w * s, h * s));
+  const A = (x, y, w, h) => g.p("dark", archPts(X + x * s, Y - y * s, w * s, h * s));
   R("stone", -230, 0, 230, 120); R("stoneSh", -230, 114, 230, 120);
   P("roof", [[-228, 120], [-214, 154], [214, 154], [228, 120]]);
   [14, 46, 80].forEach(y => { for (let x = -153; x <= 153; x += 17) if (Math.abs(x) > 62) A(x, y, 7.5, 21); });
@@ -638,14 +648,14 @@ const BASILICA = (() => {
   R("stone", -190, 0, -14, 66); P("roof", [[-196, 66], [-182, 126], [-14, 126], [-14, 66]]);
   for (let x = -180; x < -30; x += 21) if (Math.abs(x + 128) > 24) { lancet(x, 14, 8, 38); R("stoneSh", x + 8, 0, x + 12, 62); }
   P("roof", [[-132, 126], [-128, 184], [-124, 126]]);
-  R("stone", -152, 0, -104, 78); P("stone", [[-156, 78], [-128, 134], [-100, 78]]); P("stoneSh", [[-100, 78], [-128, 134], [-128, 126], [-108, 78]]);
-  lancet(-128, 18, 20, 66); R("stoneSh", -111, 0, -104, 78);
+  R("stone", -152, 0, -104, 78); P("stone", [[-156, 78], [-128, 134], [-100, 78]]); P("stoneSh", [[-156, 78], [-128, 134], [-128, 126], [-148, 78]]);
+  lancet(-128, 18, 20, 66); R("stoneSh", -152, 0, -145, 78);
   R("stone", -34, 0, 34, 84); P("roof", [[-36, 84], [-24, 112], [24, 112], [36, 84]]);
-  R("stone", -23, 0, 23, 178); R("stoneSh", 13, 0, 23, 178);
+  R("stone", -23, 0, 23, 178); R("stoneSh", -23, 0, -13, 178);
   R("stoneSh", -25, 118, 25, 122); R("stoneSh", -26, 172, 26, 178);
   lancet(-8, 128, 9, 38); lancet(8, 128, 9, 38); lancet(0, 60, 20, 46); lancet(0, 0, 17, 36);
   [-22, 22].forEach(x => P("roof", [[x - 5, 176], [x, 214], [x + 5, 176]]));
-  P("roof", [[-19, 178], [0, 336], [19, 178]]); P("roofLt", [[-5, 178], [0, 336], [-19, 178]]);
+  P("roof", [[-19, 178], [0, 336], [19, 178]]); P("roofLt", [[5, 178], [0, 336], [19, 178]]);
   P("stone", [[-5, 184], [-5, 202], [0, 214], [5, 202], [5, 184]]); lancet(0, 186, 5, 18);
   g.l("gold", [T([0, 334]), T([0, 356])], 2.4); g.l("gold", [T([-5, 348]), T([5, 348])], 2.4);
   return g;
@@ -658,11 +668,11 @@ const LIBRARY = (() => {
   const g = group(), X = LIB_AT, Y = 739;
   const P = (role, a, o) => g.p(role, a.map(p => [X + p[0], Y - p[1]]), o);
   const R = (role, x0, y0, x1, y1) => P(role, [[x0, y1], [x1, y1], [x1, y0], [x0, y0]]);
-  R("stone2", -105, 50, 105, 392); R("stone2Sh", 88, 50, 105, 392);
-  R("dark", -96, 366, 88, 381); for (let x = -82; x < 84; x += 14) R("stone2", x, 366, x + 3, 381);
+  R("stone2", -105, 50, 105, 392); R("stone2Sh", -105, 50, -88, 392);
+  R("dark", -88, 366, 96, 381); for (let x = -74; x < 92; x += 14) R("stone2", x, 366, x + 3, 381);
   R("roof", -109, 391, 109, 399); R("snow", -109, 399, 109, 403);
-  R("stone2", -165, 0, 165, 58); R("stone2Sh", 142, 0, 165, 58);
-  R("dark", -152, 13, 134, 45); for (let x = -138; x < 130; x += 14) R("stone2", x, 13, x + 3.4, 45);
+  R("stone2", -165, 0, 165, 58); R("stone2Sh", -165, 0, -142, 58);
+  R("dark", -134, 13, 152, 45); for (let x = -120; x < 148; x += 14) R("stone2", x, 13, x + 3.4, 45);
   R("roof", -170, 57, 170, 64); R("snow", -170, 64, 170, 69);
 
   /* mural: 122 wide, 250 tall, starting 96 above the ground */
@@ -828,6 +838,8 @@ function measure() {
   const vh = $("sky").clientHeight, vw = $("sky").clientWidth, end = document.documentElement.scrollHeight - vh;
   const bg = at("journey"), ex = at("experience"), re = at("research"), to = at("tools");
   M = { vh, vw, end, text: $("research").querySelector(".body").getBoundingClientRect().right / vw };
+  /* on the first screen the land is drawn small enough for the fort's flag to stay below the links */
+  M.start = clamp((vh - document.querySelector(".hero .links").getBoundingClientRect().bottom - scrollY - 14) / (vh * .54), .58, .9);
   M.time = [[0, 0], [bg.top - .6 * vh, .06], [bg.bottom - .4 * vh, .26], [ex.bottom - .3 * vh, .46], [re.top - .55 * vh, .62], [re.bottom - .4 * vh, .82], [to.bottom - .4 * vh, .95], [end, 1]];
 }
 
@@ -880,7 +892,7 @@ function place() {
   /* the camera steps back as reading starts and closes in again once the last text has gone up, so
      the spires stay below the lines. It travels at one steady speed; only the light changes faster
      at sunrise. In very wide, low windows it steps back less, so that the land still fills them */
-  const zoom = Math.max(lerp(1, .66, smooth(0, vh, y)) + .16 * smooth(end - .6 * vh, end, y), vw / full / 4400), k = zoom * full, s = vw / k;
+  const zoom = Math.max(lerp(M.start, .66, smooth(0, vh, y)) + .16 * smooth(end - .6 * vh, end, y), vw / full / 4400), k = zoom * full, s = vw / k;
   const travel = clamp((y - .3 * vh) / Math.max(1, end - .6 * vh)), left = lerp(Math.max(s / 2, 640), Math.min(LAND_W - s / 2, frames(STOPS, s)), travel) - s / 2;
   const dark = 1 - smooth(.36, .58, p), ks = full * .8, sx = vw * (vw < 700 ? .84 : .955), sy = vh * frames([[0, .7], [.06, .86], [.46, .85], [.62, .5], [1, .13]], p);
   paintAir(p);
