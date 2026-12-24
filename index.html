@@ -769,7 +769,7 @@ addEventListener("keydown", e => {
 let art = null, unit = 1, painted = -1, lit = 0, day = false;
 function frames(L, y) {
   if (y <= L[0][0]) return L[0][1];
-  for (let i = 1; i < L.length; i++) if (y <= L[i][0]) return lerp(L[i - 1][1], L[i][1], (y - L[i - 1][0]) / Math.max(1, L[i][0] - L[i - 1][0]));
+  for (let i = 1; i < L.length; i++) if (y <= L[i][0]) return lerp(L[i - 1][1], L[i][1], (y - L[i - 1][0]) / (L[i][0] - L[i - 1][0]));
   return L[L.length - 1][1];
 }
 function measure() {
@@ -828,7 +828,7 @@ function place() {
   const y = now, { vh, vw, y0 } = M, [end, noon, last] = M.span, full = (vh + 2) / H, p = frames([[0, 0], [y0, .1], [noon - .3 * vh, .46], [noon - .04 * vh, .6], [last, .94], [end, 1]], y), travel = clamp((y - .3 * vh) / Math.max(1, end - .6 * vh));
   const near = smooth(end - .6 * vh, end, y), zoom = Math.max(lerp(M.start, M.zoom, smooth(0, vh, y)) + (M.last - M.zoom) * near, vw / full / 4400), k = zoom * full, s = vw / k, lift = M.lift * near, ground = vh + 2 - lift - k * H;
   const left = lerp(Math.max(s / 2, 640), Math.min(LAND_W - s / 2, frames(STOPS, s)), travel) - s / 2;
-  const dark = 1 - smooth(.36, .58, p), ks = full * .8 * lerp(1, M.disc, near), sx = vw * (vw < 700 ? .84 : .955), high = vh * frames([[0, .7], [.06, .86], [.46, .85], [.62, .5], [1, .13]], p), sy = lerp(high, Math.max(high, M.under), near), late = smooth(.52, .72, p), early = 1 - smooth(.72, .86, p);
+  const dark = 1 - smooth(.36, .58, p), ks = full * .8 * lerp(1, M.disc, near), sx = vw * (vw < 700 ? .84 : .955), high = vh * (frames([[.46, .85], [.6, .797], [.86, .42], [1, .359]], p) - .15 * (1 - smooth(0, vh, y))), /* the sun stays on the horizon while the picture widens, and rises from Research on */ sy = lerp(high, Math.max(high, M.under), near), late = smooth(.52, .72, p), early = 1 - smooth(.72, .86, p);
   if (day !== p > .52) { day = p > .52; win.classList.toggle("day", day); }
   paintAir(p); show(art.stars, 1 - smooth(.2, .46, p)); show(art.late, late); show(art.early, early);
   show(art.dusk, dark); put(art.land, "visibility", dark > .998 ? "hidden" : "visible"); show(art.veil, smooth(M.end - 1.25 * vh, M.end - .9 * vh, scrollY));
