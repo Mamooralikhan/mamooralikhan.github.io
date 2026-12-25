@@ -15,9 +15,11 @@
     - One window (#win) stays in place and the text (#text) runs through it.
     - Background is plain text. Every other section is a shelf of covers with one rule: a click on a
       cover shows its text right below it, and the two are one piece, like a folder and its tab.
-      Scrolling only scrolls, it never opens anything.
-    - The picture is live: part 7 of the script gets the hour and the weather in Peshawar and at Notre Dame,
-      and each end of the picture shows its own. Part 7 also says how to look at another day.
+      Scrolling only scrolls, it never opens anything. On a phone the shelves show only the names; a tap
+      opens one text in place of its shelf, and Back closes it.
+    - The picture is live: part 7 of the script works out where the sun and the moon stand in Peshawar and at
+      Notre Dame and gets the weather there, and each end of the picture shows its own light. Part 7 also says
+      how to look at another day or hour.
     - Each <article class="book"> is one cover. To add one, copy an article and change it:
       data-yr or data-tag is the small line on the cover, data-at the place, data-link its address,
       data-when the dates, data-short a shorter name for the cover. The first in a shelf opens first.
@@ -121,7 +123,7 @@
   /* ---- last screen ---- */
   #contact { position: relative; margin-top: 18vh; --mark: #8f3520; }
   #contact .in { max-width: 76rem; margin: 0 auto; padding: 7vh var(--side) 1.2rem; min-height: 100vh; display: flex; flex-direction: column; align-items: flex-start; }
-  #contact .in > * { position: relative; z-index: 1; } #contact .meta { color: #21333d; }
+  #contact .in > * { position: relative; z-index: 1; } #contact .meta { color: #162834; } #contact:not(.night) .base { color: #0f1f2a; }
   #contact.night { color: #f8ecd4; --mark: #f5b07a; } #contact.night .meta { color: #e0d6c2; } /* after sunset at Notre Dame */
   .live { display: block; min-height: 1.36em; } /* the time and the weather, filled in by the script */
   #contact .in > .base { z-index: 3; align-self: stretch; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem 2rem; margin-top: auto; }
@@ -131,12 +133,12 @@
   @media (max-width: 58rem) { .top { display: block; } .top > div { margin-top: .7rem; } }
   /* the first screen on a phone held upright */
   @media (max-width: 44rem) and (min-height: 30.01rem) {
-    .hero { padding-top: .9rem; padding-bottom: 1.6rem; } .hero nav ul { gap: 0 1rem; font-size: 1.06rem; }
-    h1 { font-size: min(3.2rem, 12.6vw); margin-top: 1.1rem; } h1 span { display: block; }
+    .hero { padding-top: .9rem; padding-bottom: 1.6rem; } .hero nav ul { gap: 0; justify-content: space-between; font-size: min(1.02rem, 3.8vw); }
+    h1 { font-size: min(3rem, 12vw); margin-top: 1.1rem; } h1 span { display: block; }
     .who > .lead, .who > .role, .who > .links { grid-column: 1 / -1; }
     .who > .face { grid-row: 1; width: min(6.4rem, 27vw); margin-top: 1.2rem; }
-    .lead { font-size: 1.24rem; margin-top: .8rem; } .role { margin-top: .5rem; }
-    .hero .links { column-gap: 1.1rem; margin-top: .9rem; }
+    .lead { font-size: 1.16rem; margin-top: .8rem; } .role { font-size: 1.02rem; margin-top: .5rem; }
+    .hero .links { font-size: 1.1rem; gap: .35rem 1.1rem; margin-top: .9rem; } .foot { font-size: 1rem; }
     .foot { padding-top: 1rem; }
   }
   /* and on a short one: smaller text, so that the fort keeps its room */
@@ -149,14 +151,14 @@
   @media (max-width: 44rem) {
     #win { height: 70vh; height: 70svh; border-radius: 20px; }
     .bar { font-size: min(1.02rem, 3.95vw); padding: .75rem .7rem .4rem; } .bar .more { display: none; } .bar div { gap: 0; flex: 1; justify-content: space-between; } .bar a { padding: .3rem .55em; }
-    #text { padding: 1.1rem 1.1rem 3rem; } h2 { font-size: 1.75rem; } .main, .top > div { font-size: 1.14rem; } .sec + .sec { margin-top: 2.6rem; }
-    .books { --gap: .5rem; } .cover { padding: .7rem .2rem .55rem .75rem; font-size: .98rem; } .open .cover { padding-bottom: 1.15rem; } .yr, .cue { font-size: .94rem; } .cue { padding-top: .5rem; } .page { padding: 1.1rem .9rem 1.2rem .85rem; }
+    #text { padding: 1rem 1.1rem 3rem; } h2 { font-size: 1.5rem; } .main, .top > div { font-size: 1.06rem; line-height: 1.46; } .title { font-size: 1.05rem; } .note, .steps { font-size: 1.02rem; } .meta, .intro { font-size: 1rem; } .sec + .sec { margin-top: 1.9rem; } .sec .books { margin-top: .5rem; }
+    .books { --gap: .5rem; } .page { padding: .9rem .9rem 1.1rem; }
     #contact .in > .base { font-size: 1rem; column-gap: 1rem; justify-content: space-between; }
   }
   /* a phone held sideways: the window takes nearly the whole height */
   @media (max-height: 30rem) {
     #win { top: 2vh; height: 90vh; height: 90svh; } .bar { padding-top: .5rem; padding-bottom: .2rem; font-size: 1rem; } #text { padding-top: .9rem; } h2 { font-size: 1.5rem; }
-    .sec .books { margin-top: .4rem; } .cover { padding: .55rem .5rem .45rem .8rem; font-size: 1rem; } .open .cover { padding-bottom: 1.05rem; } .yr, .cue { font-size: .94rem; } .cue { padding-top: .4rem; } .page { padding-top: .9rem; }
+    .sec .books { margin-top: .4rem; }
     #contact .in { padding-top: .7rem; padding-bottom: .2rem; } #contact h2 { font-size: 1.9rem; margin-top: .25rem; } .mail { font-size: 1.25rem; margin-top: .2rem; } #contact .links { margin-top: .3rem; font-size: 1.05rem; } #contact .in > .base { font-size: .95rem; line-height: 1.3; justify-content: flex-end; }
     .hero { padding-top: .5rem; padding-bottom: .5rem; } .hero nav ul { font-size: 1rem; }
     h1 { font-size: 2.4rem; margin-top: .45rem; } .who > .face { width: min(8rem, 33vh); margin-top: .6rem; } .lead { font-size: 1.12rem; max-width: none; margin-top: .4rem; } .role { font-size: 1rem; line-height: 1.35; margin-top: .3rem; }
@@ -171,9 +173,22 @@
     .hero { padding-top: .8rem; padding-bottom: 1.3rem; } h1 { font-size: clamp(2.6rem, 4.6vw, 3.8rem); margin-top: 1rem; } .who > .face { width: min(13rem, 30vh); margin-top: 1.2rem; } .lead { margin-top: .6rem; } .role { margin-top: .4rem; } .links { margin-top: .6rem; }
   }
 
+  /* ---- on a phone (the script sets .phone) the shelves are closed and show only the names. A tap opens one text in place of
+     the shelf, and Back brings the shelf back ---- */
+  .back { all: unset; box-sizing: border-box; display: none; cursor: pointer; margin-top: 1.1rem; padding: .5rem 0; font: 500 1.02rem/1.3 var(--say); text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 1.5px; text-underline-offset: .22em; }
+  .back:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
+  @media screen {
+    .phone .cover { justify-content: center; min-height: 2.9rem; margin-top: .5rem; padding: .5rem .3rem .5rem .8rem; font-size: .95rem; line-height: 1.22; }
+    .phone .yr, .phone .cue { display: none; } .phone .name { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 1.5px; text-underline-offset: .2em; }
+    .phone .reading .book:not(.open) { display: none; }
+    .phone .open .cover { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 1rem; min-height: 0; margin-top: .5rem; padding: .75rem .9rem .5rem; font-size: 1.16rem; } .phone .open .cover::after { display: none; }
+    .phone .open .name { text-decoration: none; } .phone .open .cue { display: block; flex: none; margin: 0; padding: 0; color: inherit; font-weight: 500; font-size: 1.02rem; text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 1.5px; }
+    .phone .page { padding-top: .3rem; margin-bottom: 0; } .phone .open .cover { border-radius: 9px 9px 0 0; box-shadow: none; } .phone .back { display: inline-block; }
+  }
+
   /* ---- on paper: no picture, and the text of every cover ---- */
   @media print {
-    .stage, #lens, .bar, .hero nav, .cue, .live, #win::before { display: none !important; }
+    .stage, #lens, .bar, .hero nav, .cue, .back, .live, #win::before { display: none !important; }
     body, .hero, #win, #contact.night { --ink: #162834; --soft: #3b4e57; --mark: #8f3520; --line: rgba(22, 40, 52, .24); background: #fff; color: #162834; }
     .hero, #contact .in { min-height: 0; } .hero { padding-bottom: 0; } .foot { margin: 1.5rem 0 0; padding: 0; opacity: 1 !important; }
     #run { height: auto !important; margin-top: 2.5rem; } #win { position: static; width: auto; height: auto; margin: 0 var(--side); box-shadow: none; }
@@ -423,6 +438,7 @@ const hillTop = (m, x) => {
   return m.base - e * m.amp * (.16 + .84 * Math.pow(ridged(x * m.f, m.s), 1.5)) - 3 * noise1(x * .02, m.s);
 };
 const PEAK = (() => { let y = 455; for (let x = 0; x < 2800; x += 5) y = Math.min(y, hillTop(HILLS[0], x)); return y; })(), FIELD = 858; /* the highest point around the fort (its flag or a hill), and the open ground in front of it */
+const FORTRESS = 1336, CAMPUS = 2180; /* how wide the whole scene is at the start, and at the end */
 const plainTop = x => 692 + 5 * wav(x, .004, 77);
 const midTop = x => lerp(760 + 11 * wav(x, .005, 71), 726 + 3 * wav(x, .01, 73), smooth(2300, 3000, x));
 const nearTop = x => lerp(842 + 13 * wav(x, .006, 81), 902 + 10 * wav(x, .007, 83), smooth(2900, 3160, x));
@@ -623,24 +639,25 @@ const PRINTS = (() => {
   return o;
 })();
 const REEDS = (() => { const r = rng(61), o = []; [[3290, 70], [4400, 90], [4560, 60]].forEach(([x, w]) => { for (let i = 0; i < 24; i++) { const q = x + (r() - .5) * 2 * w; o.push([q, nearTop(q) + 8, 24 + r() * 44, (r() - .5) * .5]); } }); return o; })();
-const STARS = (() => { const r = rng(70), o = []; for (let i = 0; i < 260; i++) { const x = Math.pow(r(), 1.3) * 2100, y = 20 + r() * 520; let s = .8 + Math.pow(r(), 5) * 2.8; if (r() <= smooth(500, 2100, x) + smooth(280, 560, y) * .8) continue; if (x < 1000 && y > 70 && y < 480) s = Math.min(s, .8); o.push([x, y, s]); } return o; })();
+const STARS = (() => { const r = rng(70), o = []; for (let i = 0; i < 330; i++) { const x = r() * 2100, y = 20 + r() * 520; let s = .8 + Math.pow(r(), 5) * 2.8; if (r() <= smooth(240, 560, y) * .85) continue; if (x < 1000 && y > 70 && y < 480) s = Math.min(s, .8); o.push([x, y, s]); } return o; })();
 
 const CLOUDS = (() => { const r = rng(205), o = []; for (let i = 0; i < 40; i++) { const y = .06 + .62 * r(); o.push({ x: -260 + (i + .8 * r()) * 139, y, w: (300 + 320 * r()) * (1.15 - .75 * y), rank: (i * 17 % 40 + .5) / 40, s: i % 6 }); } return o; })(); /* rank: how cloudy it must be before this one appears */
-const DROPS = (() => { const r = rng(311), o = []; for (let i = 0; i < 260; i++) o.push({ x: r(), y: r(), z: r(), q: r() * 7 }); return o; })();
+const DROPS = (() => { const r = rng(311), o = []; for (let i = 0; i < 460; i++) o.push({ x: r(), y: r(), z: r(), q: r() * 7 }); return o; })();
 
 /* ============================================================
    3. DRAWING
    ============================================================ */
+/* the hour of the sky: 0 night, .36 the red sky, .6 the sun on the horizon, 1 the sun 12 degrees up, 2 the sun overhead */
 const DAWN = {
-  top: prep([[0, "#0b1f30"], [.3, "#15324a"], [.46, "#25465a"], [.54, "#5f868e"], [.62, "#a6c3c4"], [1, "#b4d3de"]]),
-  mid: prep([[0, "#1b4054"], [.3, "#38495a"], [.46, "#5f5460"], [.54, "#c08a72"], [.62, "#f0d4aa"], [1, "#deebe7"]]),
-  low: prep([[0, "#575568"], [.3, "#b0604f"], [.46, "#e27f50"], [.54, "#f3a264"], [.62, "#f9cf8e"], [.82, "#fbe8c4"], [1, "#fbf2e0"]])
+  top: prep([[0, "#0b1f30"], [.3, "#15324a"], [.46, "#25465a"], [.54, "#5f868e"], [.62, "#a6c3c4"], [1, "#b4d3de"], [1.35, "#98c6dd"], [2, "#7ab4da"]]),
+  mid: prep([[0, "#1b4054"], [.3, "#38495a"], [.46, "#5f5460"], [.54, "#c08a72"], [.62, "#f0d4aa"], [1, "#deebe7"], [1.35, "#d0e5ea"], [2, "#bbdaec"]]),
+  low: prep([[0, "#575568"], [.3, "#b0604f"], [.46, "#e27f50"], [.54, "#f3a264"], [.62, "#f9cf8e"], [.82, "#fbe8c4"], [1, "#fbf2e0"], [1.35, "#f2f2e8"], [2, "#e4eff0"]])
 };
 /* the same hours under a closed cloud cover, and the colour of clouds and fog */
 const GREY = {
-  top: prep([[0, "#18252f"], [.3, "#1f2c37"], [.46, "#37444f"], [.6, "#9caab1"], [1, "#a5b3ba"]]),
-  mid: prep([[0, "#2a3a47"], [.3, "#34414d"], [.46, "#5b6068"], [.6, "#b3bdbf"], [1, "#bcc7ca"]]),
-  low: prep([[0, "#3e4c58"],[.3, "#4b4f58"], [.46, "#94837d"], [.6, "#cfd2cb"], [1, "#d0d8d7"]])
+  top: prep([[0, "#18252f"], [.3, "#1f2c37"], [.46, "#37444f"], [.6, "#9caab1"], [1, "#a5b3ba"], [2, "#b4c1c7"]]),
+  mid: prep([[0, "#2a3a47"], [.3, "#34414d"], [.46, "#5b6068"], [.6, "#b3bdbf"], [1, "#bcc7ca"], [2, "#c9d3d6"]]),
+  low: prep([[0, "#3e4c58"],[.3, "#4b4f58"], [.46, "#94837d"], [.6, "#cfd2cb"], [1, "#d0d8d7"], [2, "#dce2e1"]])
 };
 const PUFF = { fair: prep([[0, "#2c4050"], [.3, "#54505f"], [.46, "#b5786c"], [.6, "#fbe6cd"], [.75, "#ffffff"], [1, "#ffffff"]]), full: prep([[0, "#1f2d38"], [.3, "#3a4450"], [.46, "#6a6a70"], [.6, "#8f9da5"], [1, "#93a2aa"]]) };
 const MIST = prep([[0, "#34424d"], [.3, "#4d525b"], [.46, "#8f8480"], [.6, "#d3d6cf"], [1, "#d9e0df"]]);
@@ -671,6 +688,22 @@ function drawSun(ctx, late, soft) {
   else { g.addColorStop(0, css(k, .85)); g.addColorStop(.35, css(k, .34)); }
   g.addColorStop(1, css(k, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, SUN, SUN);
   if (!soft) { ctx.fillStyle = late ? "#fff3cf" : "#f2603c"; ctx.beginPath(); ctx.arc(c, c, 66, 0, 7); ctx.fill(); }
+}
+/* the moon as it is tonight, with its lit side to the right; it is turned to its real tilt when it is placed.
+   lit: how much of it is lit, spin: which way its dark plains lie, halo: how strongly it shines */
+const MOON = 300;
+function drawMoon(x, lit, spin, halo) {
+  const c = MOON / 2, r = 40, g = x.createRadialGradient(c, c, r * .8, c, c, c); x.clearRect(0, 0, MOON, MOON);
+  g.addColorStop(0, `rgba(206,223,238,${.42 * halo})`); g.addColorStop(.3, `rgba(190,211,230,${.15 * halo})`); g.addColorStop(1, "rgba(180,204,226,0)"); x.fillStyle = g; x.fillRect(0, 0, MOON, MOON);
+  x.fillStyle = "rgba(150,176,198,.1)"; x.beginPath(); x.arc(c, c, r, 0, 7); x.fill();
+  x.save(); x.beginPath(); x.arc(c, c, r, -Math.PI / 2, Math.PI / 2); x.ellipse(c, c, r * Math.abs(1 - 2 * lit), r, 0, Math.PI / 2, -Math.PI / 2, lit < .5); x.closePath(); x.clip();
+  x.fillStyle = "#f7f2e3"; x.fillRect(0, 0, MOON, MOON); x.translate(c, c); x.rotate(spin); x.globalCompositeOperation = "destination-out"; x.fillStyle = "rgba(0,0,0,.17)"; /* the sky shows through its plains: dark by night, blue by day */
+  [[-15, -14, 13, 11], [5, -17, 9, 7], [16, -7, 9, 8], [24, 3, 6, 8], [-24, 3, 9, 15], [-9, 13, 10, 7]].forEach(([a, b, w, h]) => { x.beginPath(); x.ellipse(a, b, w, h, 0, 0, 7); x.fill(); }); x.restore();
+}
+/* the path of light that the sun or the moon leaves on the lake */
+function drawGlade(x) {
+  const r = rng(17); x.fillStyle = "#fff3d4";
+  for (let i = 0; i < 46; i++) { const q = i / 46, w = (7 + 30 * q) * (.35 + .65 * r()); x.globalAlpha = (.85 - .5 * q) * (.5 + .5 * r()); x.beginPath(); x.ellipse(65 + (r() - .5) * (8 + 44 * q), 3 + 110 * Math.pow(q, 1.15), w, .8 + 1.3 * q, 0, 0, 7); x.fill(); }
 }
 /* one cloud, flat below and rounded above. It is drawn white here and gets its colour when it is used */
 function drawPuff(i) {
@@ -703,31 +736,48 @@ function mirror(ctx, show, strength) {
   for (let y = 0, i = 0; y < h - 4; i++) { const d = y / h, step = 1.8 + 1.7 * d, dx = (hash(i, 5) - .5) * (1.2 + 5 * d); ctx.drawImage(c, 0, y * u, w * u, step * u, x0 + dx, SHORE + y, w, step * (1 - .22 * d)); y += step; }
   ctx.restore();
 }
-/* Notre Dame after dark: lit windows, and the dome and the mural in their floodlights */
+/* Notre Dame after dark: lit windows, fewer of them late at night, and the dome and the mural in their floodlights */
 function lights(x) {
-  const r = rng(7), fill = (p, c, a) => { x.globalAlpha = a; x.fillStyle = c; path(x, p); x.fill(); };
-  [BASILICA, DOME].forEach(g => g.L.forEach(o => { if (o.role === "dark" && r() < .6) fill(o.pts, "#f7c06d", .92); else if (!o.line && o.role.startsWith("gold")) fill(o.pts, COL[o.role], .74); }));
-  LIBRARY.L.forEach(o => { if (o.col) fill(o.pts, o.col, .72); else if (o.role === "dark") fill(o.pts, "#f7c06d", .6); else if (o.role === "stone2" && o.pts[1][0] - o.pts[0][0] < 5) fill(o.pts, "#44525f", 1); });
+  const r = rng(7), on = scene.nd.awake, fill = (p, c, a) => { x.globalAlpha = a; x.fillStyle = c; path(x, p); x.fill(); };
+  [BASILICA, DOME].forEach(g => g.L.forEach(o => { if (o.role === "dark" && r() < .62 * on) fill(o.pts, "#f7c06d", .92); else if (!o.line && o.role.startsWith("gold")) fill(o.pts, COL[o.role], .74); }));
+  LIBRARY.L.forEach(o => { if (o.col) fill(o.pts, o.col, .72); else if (o.role === "dark") fill(o.pts, "#f7c06d", .2 + .4 * on); else if (o.role === "stone2" && o.pts[1][0] - o.pts[0][0] < 5) fill(o.pts, "#44525f", 1); });
   x.globalAlpha = 1;
 }
 function lamps(x) {
   const halo = (cx, cy, R, a) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, `rgba(246,196,112,${a})`); g.addColorStop(1, "rgba(246,196,112,0)"); x.globalAlpha = 1; x.fillStyle = g; x.fillRect(cx - R, cy - R, 2 * R, 2 * R); };
   halo(DOME_AT, 385, 190, .3); halo(LIB_AT, 480, 230, .2); lights(x); mirror(x, lights, .6);
 }
-/* light: is the sun up in Peshawar? */
-function drawLand(ctx, light) {
+/* Peshawar after dark: the fort keeps its lamps all night, the houses put theirs out one by one */
+function lanterns(x) {
+  const r = rng(9), lit = g => g.L.filter(o => o.role === "lamp"), fill = o => { path(x, o.pts); x.fill(); }; x.fillStyle = COL.lamp;
+  x.save(); x.beginPath(); x.rect(0, 0, 1200, 587); x.rect(560, 700, 64, 76); x.clip(); lit(FORT).forEach(fill); x.restore(); lit(HOUSES).forEach(o => { if (r() < scene.pw.awake) fill(o); });
+}
+/* the light falls from the sun, or from the moon after dark. Both stand to the right, behind the picture, so the shadows
+   run to the left and towards us: long when the light is low, short at noon, and none under cloud */
+function shadowOf(e) {
+  const sun = e.alt > .5, a = sun ? e.alt : e.moonAlt, open = 1 - smooth(.3, .9, e.cloud), long = Math.min(2.6, 1 / Math.tan(Math.max(1, a) * Math.PI / 180));
+  return { a: a < .5 ? 0 : (sun ? .3 * smooth(0, 6, a) : .42 * smooth(.2, .8, e.moon)) * open, L: .9 * long, F: .03 + .11 * long, c: sun ? "#343a54" : "#030911" };
+}
+/* light: is the sun up in Peshawar? pw and nd: the shadows at each end */
+function drawLand(ctx, light, pw, nd) {
   const shade = (dark, bright) => light ? bright : dark;
   const r = rng(150), W = LAND_W, on = GROUND[scene.white ? "snow" : scene.season], tone = { ...COL, snow: on.roof, snowSh: on.step }; for (const k in SUNLIT) tone[k] = shade(COL[k], SUNLIT[k]);
-  const leaves = (S, i) => {
+  const leaves = (S, i, x = ctx, flat) => {
     const sets = LEAVES[scene.season]; if (!sets) return; const q = rng(900 + i), root = S[0][4], R = root * (root > 10 ? .46 : .84), ends = S.filter(s => s[4] < root * .3), high = Math.min(...ends.map(s => s[3])), low = Math.max(...ends.map(s => s[3]));
     sets[i % sets.length].forEach((col, k) => {
-      ctx.fillStyle = col; ctx.beginPath();
-      ends.forEach(s => { const up = (low - s[3]) / (low - high); if (q() > [.95, .3 + .45 * up, .5 * up * up][k]) return; const z = R * (.6 + .7 * q()), a = s[2] + (q() - .5) * R, b = s[3] + (.35 - .4 * k) * R + (q() - .5) * R * .6; ctx.moveTo(a + z, b); ctx.ellipse(a, b, z, z * .82, 0, 0, 7); }); ctx.fill();
+      x.fillStyle = flat || col; x.beginPath();
+      ends.forEach(s => { const up = (low - s[3]) / (low - high); if (q() > [.95, .3 + .45 * up, .5 * up * up][k]) return; const z = R * (.6 + .7 * q()), a = s[2] + (q() - .5) * R, b = s[3] + (.35 - .4 * k) * R + (q() - .5) * R * .6; x.moveTo(a + z, b); x.ellipse(a, b, z, z * .82, 0, 0, 7); }); x.fill();
     });
   };
+  /* the shadow of whatever fn draws and that stands on the line base */
+  const cast = (e, base, fn) => {
+    if (e.a < .02) return; const s = sheet(W, 320, x => { x.translate(0, base - 690); x.transform(1, 0, e.L, -e.F, 0, 0); x.translate(0, -base); fn(x, e.c); }, unit * .5);
+    ctx.globalAlpha = e.a; ctx.drawImage(s, 0, 690, W, 320); ctx.globalAlpha = 1;
+  };
+  const flat = (g, x, c) => g.L.forEach(o => { if (!o.line) fill(o.pts, c, x); });
   const fill = (p, c, x = ctx) => { x.fillStyle = c; path(x, p); x.fill(); };
   const paint = (g, x = ctx) => g.L.forEach(o => { const c = o.col || tone[o.role]; if (o.line) { x.strokeStyle = c; x.lineWidth = o.line; path(x, o.pts, false); x.stroke(); } else fill(o.pts, c, x); });
-  const branches = (S, c) => { ctx.lineCap = "round"; ctx.strokeStyle = c; S.forEach(([a, b, d, e, w]) => { ctx.lineWidth = Math.max(.8, w); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(d, e); ctx.stroke(); }); };
+  const branches = (S, c, x = ctx) => { x.lineCap = "round"; x.strokeStyle = c; S.forEach(([a, b, d, e, w]) => { x.lineWidth = Math.max(.8, w); x.beginPath(); x.moveTo(a, b); x.lineTo(d, e); x.stroke(); }); };
   const haze = a => { ctx.save(); const g = ctx.createLinearGradient(0, 560, 0, 720), c = hex(shade("#8b6a68", "#dcdccb")); g.addColorStop(0, css(c, 0)); g.addColorStop(1, css(c, a)); ctx.globalCompositeOperation = "source-atop"; ctx.fillStyle = g; ctx.fillRect(0, 560, 2900, 160); ctx.restore(); };
   const shine = (x, w, c, n) => { ctx.fillStyle = c; for (let i = 0; i < n; i++) { const y = 784 + i / n * 116, q = w * (.4 + r() * .6), h = 1.6 + i / n * 2.4, z = x + (r() - .5) * w * .4; ctx.beginPath(); ctx.ellipse(z, y, q, h * .5, 0, 0, 7); ctx.fill(); } };
   const slopes = [
@@ -741,16 +791,20 @@ function drawLand(ctx, light) {
   fill(under(midTop, -12, W + 12, 960, 12), along(ctx, [[0, shade("#1f3a4a", "#a5ae7b")], [.2, shade("#4a4a4a", "#b1b27c")], [.38, shade("#a36a48", "#c5b37c")], [.52, shade("#dca465", "#d6bd82")], [.59, scene.white ? "#eed7b0" : "#dcc48f"], [.65, on.mid[0]], [1, on.mid[1]]]));
   fill(MOUND, shade("#1b3341", "#b99f70"));
   fill(ROAD, along(ctx, [[0, shade("#4a5d66", "#dccca3")], [.25, shade("#b0805f", "#e6d6aa")], [.55, shade("#fbdca6", "#f6e4bb")]]));
+  cast(pw, 774, (x, c) => flat(FORT, x, c)); cast(pw, 802, (x, c) => POPLARS.forEach((p, i) => { if (i > 7) fill(p, c, x); }));
   POPLARS.forEach((p, i) => fill(p, i > 7 ? shade("#6b4a3a", "#7f8c5c") : shade("#122634", "#5a7450")));
-  paint(FORT); paint(HOUSES);
+  paint(FORT); if (!light) tone.lamp = "#1b2e3b"; paint(HOUSES);
   paint(BASILICA); paint(LIBRARY); CONIFERS.forEach(c => fill(c, on.pine)); paint(DOME);
   SMALL_TREES.forEach((S, i) => { branches(S, i > 3 ? "#8a7564" : "#5b7683"); leaves(S, i); });
   fill(under(bankTop, 2640, W + 12, 900, 9), on.bank);
+  cast(nd, 741, (x, c) => { [BASILICA, LIBRARY, DOME].forEach(g => flat(g, x, c)); CONIFERS.forEach(p => fill(p, c, x)); SMALL_TREES.forEach((S, i) => { if (i < 4) { branches(S, c, x); leaves(S, i, x, c); } }); });
   const water = ctx.createLinearGradient(0, 776, 0, 910); water.addColorStop(0, "#a9c9d1"); water.addColorStop(1, "#7ba6b5"); fill(LAKE, water);
   mirror(ctx, x => { paint(BASILICA, x); paint(LIBRARY, x); CONIFERS.forEach(c => fill(c, on.pine, x)); paint(DOME, x); }, .66);
   [3380, 3890, 4400, 4860].forEach(x => shine(x, 110, "rgba(240,248,250,.22)", 9)); /* a little light on the water */
   BIG_TREES.forEach((S, i) => { branches(S, "#234253"); leaves(S, 6 + 2 * i); });
   fill(under(nearTop, -12, W + 12, H + 12, 10), along(ctx, [[0, shade("#0a1924", "#b0b782")], [.2, shade("#16262f", "#b5b680")], [.38, shade("#573b30", "#bdaf79")], [.51, shade("#b87d4f", "#c6ae75")], [.58, scene.white ? "#e5c99e" : "#cfae74"], [.64, on.near[0]], [1, on.near[1]]]));
+  cast({ ...pw, a: .75 * pw.a }, 850, (x, c) => { POPLARS.forEach((p, i) => { if (i < 8) fill(p, c, x); }); flat(HOUSES, x, c); });
+  cast({ ...nd, a: .4 * nd.a, F: .33 * nd.F }, 934, (x, c) => /* flatter, so that it ends above the lower edge of the drawing */ BIG_TREES.forEach((S, i) => { branches(S, c, x); leaves(S, 6 + 2 * i, x, c); }));
   if (scene.season === "fall" && !scene.white) for (let i = 0; i < 420; i++) { const x = 2960 + r() * 2100, c = LEAVES.fall[i % 3]; sliver(ctx, x, nearTop(x) + 6 + 84 * Math.pow(r(), 1.4), r() * 6.3, 5 + r() * 7, 2, c[i % 2 + 1]); }
   if (scene.white) PRINTS.forEach(([x, y, s, a]) => { ctx.fillStyle = "#b5cad0"; ctx.beginPath(); ctx.ellipse(x, y, s * 1.1, s * .48, a, 0, 7); ctx.fill(); });
   REEDS.forEach(([x, y, h, a]) => sliver(ctx, x, y, -Math.PI / 2 + a, h, 1.3, "#7d7a68"));
@@ -792,20 +846,23 @@ const SHELVES = [...document.querySelectorAll(".books")].map(box => {
     const head = el("div", "head");
     if (at) { const p = el("p", "meta"); if (link) { const a = el("a", "", at); a.href = link; a.target = "_blank"; a.rel = "noopener"; p.append(a); } else p.append(at); head.append(p); }
     if (when) head.append(el("p", "meta", when)); if (intro) head.append(intro);
-    const page = el("div", "page", head, el("div", "main", ...it.childNodes));
+    const back = el("button", "back", "Back to " + box.closest(".sec").querySelector("h2").textContent), page = el("div", "page", head, el("div", "main", ...it.childNodes)); back.type = "button"; page.lastChild.append(back);
     it.append(h3, page); return { it, cover, cue, page };
   });
-  return { box, books, at: 0, id: box.closest(".sec").id };
+  return { box, books, at: 0, from: 0, id: box.closest(".sec").id };
 });
+const phone = matchMedia("(max-width: 44rem), (max-height: 30rem)");
+/* at: which cover is open. On a phone it can also be none, -1 */
 function mark(s) {
-  s.books.forEach((b, i) => { const on = i === s.at; b.it.classList.toggle("open", on); b.cover.setAttribute("aria-expanded", String(on)); b.cue.textContent = on ? "Shown below" : "Read more"; });
+  s.box.classList.toggle("reading", s.at >= 0);
+  s.books.forEach((b, i) => { const on = i === s.at; b.it.classList.toggle("open", on); b.cover.setAttribute("aria-expanded", String(on)); b.cue.textContent = !on ? "Read more" : phone.matches ? "Back" : "Shown below"; });
 }
 /* all covers in one row where they fit, otherwise three or two in a row, and a text always opens right under the row its cover
    stands in. If a long word is wider than its cover, the names on that shelf get a little smaller */
 function arrange() {
-  const u = rem(), least = view.clientHeight < 22 * u ? 6.4 : 8.8; /* a phone held sideways has little height, so there one row counts for more */
+  const u = rem(), small = phone.matches; if (small !== body.classList.contains("phone")) { body.classList.toggle("phone", small); SHELVES.forEach(s => { s.at = small ? -1 : Math.max(0, s.at); mark(s); }); }
   SHELVES.forEach(s => {
-    const n = s.books.length, w = s.box.clientWidth, cols = w / n >= least * u ? n : w / 3 >= 5.8 * u ? 3 : 2, set = (k, v) => s.box.style.setProperty(k, v);
+    const n = s.books.length, w = s.box.clientWidth, cols = small ? (w < 30 * u ? 2 : 3) : w / n >= 8.8 * u ? n : w / 3 >= 5.8 * u ? 3 : 2, set = (k, v) => s.box.style.setProperty(k, v);
     set("--cols", cols); s.box.classList.toggle("twin", w >= 40 * u); set("--fit", 1);
     s.books.forEach((b, i) => { const row = Math.floor(i / cols); b.cover.style.order = 2 * row; b.page.style.order = 2 * row + 1; b.it.classList.toggle("last", i % cols === cols - 1); b.it.classList.toggle("short", (row + 1) * cols > n); });
     const tight = Math.max(...s.books.map(b => { const e = b.cover.querySelector(".name"); return e.scrollWidth / e.clientWidth; })); if (tight > 1) set("--fit", Math.max(.8, .99 / tight).toFixed(3));
@@ -814,6 +871,7 @@ function arrange() {
 /* the one rule: a click on a cover shows its text. The cover stays where it is on the screen, also when a text above it
    closes. If the text would be out of sight, the shelf slides up to make room */
 function open(s, i) {
+  if (phone.matches) return i === s.at ? back(s) : read(s, i);
   const { cover, page } = s.books[i], top = () => cover.getBoundingClientRect().top;
   if (i !== s.at) {
     const was = top(); s.at = i; mark(s); reach(); follow();
@@ -825,6 +883,20 @@ function open(s, i) {
   const text0 = p.top - text.getBoundingClientRect().top, to = Math.max(PLACES.find(q => q.id === s.id).at, text0 + Math.min(p.height, 9 * u, .6 * v.height) + 1.6 * u - v.height);
   scrollTo({ top: Math.ceil(M.y0 + Math.min(to, M.over)), behavior: calm.matches ? "instant" : "smooth" });
 }
+/* on a phone: one text at a time, in place of its shelf. Back, on the page or on the phone itself, closes it, and the shelf
+   is where it was */
+const kept = () => { try { return !!history.state && history.state.book; } catch { return false; } };
+function read(s, i) {
+  const top = () => s.box.getBoundingClientRect().top, was = top(); SHELVES.forEach(q => { if (q !== s && q.at >= 0) { q.at = -1; mark(q); } }); reach(); follow();
+  if (Math.abs(top() - was) > .5) { scrollBy({ top: top() - was, behavior: "instant" }); follow(); }
+  try { history[kept() ? "replaceState" : "pushState"]({ book: true }, ""); } catch { /* some viewers have no history, then only the page's own Back works */ }
+  s.from = scrollY; s.at = i; mark(s); reach(); follow(); wake(); go(s.id);
+}
+function shut(s) {
+  const { cover } = s.books[s.at]; s.at = -1; mark(s); reach(); scrollTo({ top: s.from, behavior: "instant" }); follow(); wake(); cover.focus({ preventScroll: true });
+}
+const back = s => { if (kept()) history.back(); else shut(s); };
+addEventListener("popstate", () => { const s = phone.matches && SHELVES.find(q => q.at >= 0); if (s) shut(s); });
 SHELVES.forEach(mark);
 
 /* ============================================================
@@ -856,6 +928,7 @@ function go(id, keys, behavior = calm.matches ? "instant" : "smooth") {
 }
 document.addEventListener("click", e => {
   const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); return go(a.hash.slice(1), e.detail === 0); }
+  if (e.target.closest(".back")) return back(SHELVES.find(s => s.box.contains(e.target)));
   const cover = e.target.closest(".cover"); if (cover) for (const s of SHELVES) { const i = s.books.findIndex(b => b.cover === cover); if (i >= 0) return open(s, i); }
 });
 /* with the Tab key: whatever gets the focus is brought into the window */
@@ -875,8 +948,13 @@ addEventListener("keydown", e => {
 /* ============================================================
    6. THE PICTURE. It follows the page with a slight glide
    ============================================================ */
-let art = null, unit = 1, painted = -1, greyed = -1, lit = 0, day = false;
-const sunX = vw => vw < 700 ? .84 : .955; /* where the sun stands, as a share of the width */
+let art = null, unit = 1, painted = null, lit = 0, day = false;
+const acrossSky = (vw, side) => vw * (vw < 700 ? lerp(.6, .86, side) : lerp(.7, .955, side)); /* where the sun and the moon stand: they rise on the left of this strip and set on its right */
+/* how low something with the radius r must hang at X, so that it touches none of these words */
+const clearOf = (words, X, r) => words.reduce((y, [l, t, rr, b]) => X > l - r - 8 && X < rr + r + 8 ? Math.max(y, b + r + 12) : y, 0);
+/* where the words really are, line by line. y: how far the page is scrolled when they are seen */
+const wordsOf = (q, y) => [...document.querySelectorAll(q)].map(e => { const g = document.createRange(); g.selectNodeContents(e); let r = g.getBoundingClientRect(); if (!r.width) r = e.getBoundingClientRect(); const t = r.top + scrollY - y; return [r.left, t, r.right, t + r.height]; });
+const HERO = ".hero nav a, h1, .who > :not(ul), .hero li", END = "#contact .meta, #contact h2, .mail, #contact li";
 function frames(L, y) {
   if (y <= L[0][0]) return L[0][1];
   for (let i = 1; i < L.length; i++) if (y <= L[i][0]) return lerp(L[i - 1][1], L[i][1], (y - L[i - 1][0]) / (L[i][0] - L[i - 1][0]));
@@ -887,29 +965,38 @@ function measure() {
   const vh = $("sky").clientHeight, vw = $("sky").clientWidth, stick = parseFloat(getComputedStyle(win).top), box = win.getBoundingClientRect(), u = rem();
   M = { vh, vw, stick, y0: run.getBoundingClientRect().top + scrollY - stick, over: 0, near: .3 * view.clientHeight, w: box.width, h: win.offsetHeight, left: box.left, end: 0, round: parseFloat(getComputedStyle(win).borderTopLeftRadius), thick: win.offsetHeight > .8 * vh ? .14 : 0 }; reach(); /* a window that covers hills and buildings too needs thicker glass */
   M.zoom = clamp((1 - (stick + M.h) / vh) / .706 + .01, .4, .68); /* the spire and the dome stay clear of the window */
-  /* the last screen shows the whole campus, 1590 units wide. Where that makes it small (phones, upright tablets) it is
-     lifted into the space between the links and the last line, and the snow goes on below it */
+  /* the last screen shows the whole campus and the lake with the trees on both sides, CAMPUS units wide. Where that makes it
+     small (phones, upright tablets) it is lifted into the space between the links and the last line, and the ground goes on below it */
   const foot = $("contact").querySelector(".in").getBoundingClientRect().bottom - vh, from = $("contact").querySelector(".links").getBoundingClientRect().bottom - foot, till = $("contact").querySelector(".base").getBoundingClientRect().top - foot;
-  const full = (vh + 2) / H, wide = vw / full / 1590; M.last = Math.min(.82, wide, (vh - from - 10) / 706 / full); /* the spire, 706 units above the lower edge, stays below the links */ const kl = M.last * full;
-  M.lift = wide < .82 ? clamp(vh + 2 - 92 * kl - till + .38 * Math.max(0, till - from - 614 * kl), 0, Math.max(0, vh - 706 * kl - from - 10)) : 0;
-  M.disc = Math.max(.6, M.last / .82); M.under = M.last < .82 ? from + 66 * .8 * M.disc * (vh + 2) / H + 14 : 0; /* the size of the sun there, and how low it must be to clear the links */
+  const full = (vh + 2) / H, wide = vw / full / CAMPUS; M.last = Math.min(.82, wide, (vh - from - 10) / 706 / full, (till - from - 12) / 611 / full); /* the spire, 706 units above the lower edge, stays below the links, and the lake, which ends 95 units above it, stays above the last line */ const kl = M.last * full;
+  M.lift = clamp(vh + 4 - 95 * kl - till + (wide < .82 ? .22 * Math.max(0, till - from - 614 * kl) : 0), 0, Math.max(0, vh - 706 * kl - from - 8));
+  M.disc = Math.max(.6, M.last / .82); M.words = [wordsOf(HERO, 0), wordsOf(END, M.end)]; /* the size of the sun there, and the words it keeps clear of on the first and on the last screen */
   /* the first screen: the fort and the hills fit between the links (or the portrait) and the last lines, which stand on the
-     open ground. On a phone the whole fort is in view */
+     open ground. The whole of it is always in view, from the first house to the last poplar */
   const at = (q, side) => document.querySelector(q).getBoundingClientRect()[side] + scrollY, roof = Math.max(at(".hero .links", "bottom"), at(".face", "bottom")) + 12; M.foot = at(".foot p", "top"); const floor = Math.min(vh, M.foot) - 5;
-  const k0 = Math.max(Math.min(.9 * full, (floor - roof) / (FIELD - PEAK), vw < 700 ? vw / 700 : 9), vw / 4400); M.start = k0 / full; M.lift0 = Math.max(0, vh + 2 - (H - FIELD) * k0 - floor);
-  const disc = 66 * .8 * (vh + 2) / H + 14; M.over1 = Math.max(...[...document.querySelectorAll(".who > *, .who li")].map(e => e.getBoundingClientRect()).filter(r => r.right > vw * sunX(vw) - disc).map(r => r.bottom + scrollY + disc), 0); /* how low the sun must be on the first screen */
-  requestAnimationFrame(() => body.classList.remove("still"));
+  const k0 = Math.max(Math.min(.9 * full, (floor - roof) / (FIELD - PEAK), vw / FORTRESS), vw / 4400); M.start = k0 / full; M.disc0 = clamp(Math.min(M.start / .58, vw / 1200), .6, 1); M.lift0 = Math.max(0, vh + 2 - (H - FIELD) * k0 - floor);
+  M.lines = liveLines(); requestAnimationFrame(() => body.classList.remove("still"));
 }
 const fineness = () => clamp(M.vh * (devicePixelRatio || 1) / H, .8, innerWidth > 900 ? 1.6 : 1.15);
 const sheet = (w, h, fn, u = unit) => { const c = canvas(w * u, h * u), x = c.getContext("2d"); x.scale(u, u); fn(x); return c; };
+/* the light that lies on the land. By day: golden while the sun is low, more so in the evening, none in the middle of the
+   morning, bright at noon. By night: nearly black without a moon, silver under a full one, most of all on snow */
+const sunlight = e => { const low = (1 - smooth(1, 17, e.alt)) * (1 - .85 * smooth(.3, .95, e.cloud)); return low > .02 ? [...mix(hex("#f3ab86"), hex("#f08a35"), e.side), .27 * low] : [255, 255, 250, .1 * smooth(20, 62, e.alt) * (1 - e.cloud)]; };
+const moonlight = (e, snow) => e.moon < .5 ? [3, 9, 17, .42 * (1 - e.moon / .5)] : [162, 192, 218, (snow ? .115 : .09) * (e.moon - .5) / .5];
+function bathe(x, a, b) {
+  const g = x.createLinearGradient(1700, 0, 3000, 0); g.addColorStop(0, css(a, a[3])); g.addColorStop(1, css(b, b[3]));
+  x.save(); x.globalCompositeOperation = "source-atop"; x.fillStyle = g; x.fillRect(0, 0, LAND_W, H); x.restore();
+}
 /* the land with Indiana by day and Peshawar at its own hour, and the same land with both in the dark. Drawn again when the
-   season, the snow or the light in Peshawar changes */
+   season, the snow or the light changes */
 function drawGround() {
-  const land = sheet(LAND_W, H, x => drawLand(x, scene.light)), dusk = sheet(LAND_W, H, x => {
-    if (scene.light) drawLand(x, false); else { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(land, 0, 0); x.restore(); } x.globalCompositeOperation = "source-atop";
+  const { light, white, pw, nd } = scene, a = shadowOf(pw), b = shadowOf(nd), none = { a: 0 };
+  const land = sheet(LAND_W, H, x => drawLand(x, light, a, b)), dusk = sheet(LAND_W, H, x => {
+    if (light) drawLand(x, false, none, b); else { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(land, 0, 0); x.restore(); } x.globalCompositeOperation = "source-atop";
     const g = x.createLinearGradient(300, 0, 3300, 0), c = hex("#2a3a4c"); g.addColorStop(0, css(c, 0)); g.addColorStop(.4, css(c, .5)); g.addColorStop(1, css(c, .8)); x.fillStyle = g; x.fillRect(0, 0, LAND_W, H);
-    x.globalCompositeOperation = "source-over"; lamps(x);
+    bathe(x, moonlight(pw, false), moonlight(nd, white)); x.globalCompositeOperation = "source-over"; lanterns(x); lamps(x);
   });
+  const x = land.getContext("2d"); bathe(x, light ? sunlight(pw) : moonlight(pw, false), sunlight(nd)); if (!light) lanterns(x);
   if (art.land) { art.land.replaceWith(land); art.dusk.replaceWith(dusk); }
   Object.assign(art, { land, dusk }); art.soft.land = soften(land, .2, 12); art.soft.dusk = soften(dusk, .2, 12);
   /* the strip that continues the ground, where the picture is lifted, takes the colours of the lowest line drawn */
@@ -920,43 +1007,57 @@ function draw() {
   unit = fineness();
   art = {
     air: canvas(4, 256, "air"), veil: canvas(4, 128, "veil"), stars: canvas(1, 1), clouds: canvas(1, 1), mini: canvas(1, 1), fall: canvas(1, 1), fog: el("div", "fog"), snow: el("div", "snow", el("div")), puffs: [0, 1, 2, 3, 4, 5].map(drawPuff),
-    early: sheet(SUN, SUN, x => drawSun(x, false)), late: sheet(SUN, SUN, x => drawSun(x, true)), soft: { early: sheet(SUN, SUN, x => drawSun(x, false, true), .35), late: sheet(SUN, SUN, x => drawSun(x, true, true), .35) }
+    moon: canvas(MOON * 1.4, MOON * 1.4), glade: sheet(130, 118, drawGlade, 1.4), lit: -1,
+    early: sheet(SUN, SUN, x => drawSun(x, false)), late: sheet(SUN, SUN, x => drawSun(x, true)), soft: { early: sheet(SUN, SUN, x => drawSun(x, false, true), .35), late: sheet(SUN, SUN, x => drawSun(x, true, true), .35), moon: canvas(MOON * .35, MOON * .35) }
   };
-  drawGround(); $("sky").replaceChildren(art.air, art.stars, art.early, art.late, art.clouds); $("land").replaceChildren(art.veil, art.snow, art.land, art.dusk, art.fog, art.fall);
+  phase(); drawGround(); $("sky").replaceChildren(art.air, art.stars, art.moon, art.early, art.late, art.clouds); $("land").replaceChildren(art.veil, art.snow, art.land, art.dusk, art.glade, art.fog, art.fall);
+}
+/* the moon changes its shape from day to day */
+function phase() {
+  const { lit, spin, power } = scene.nd, halo = Math.pow(power, .4), x = art.moon.getContext("2d"), q = art.soft.moon.getContext("2d"), c = MOON / 2; art.lit = lit;
+  x.setTransform(1.4, 0, 0, 1.4, 0, 0); drawMoon(x, lit, spin, halo);
+  q.setTransform(.35, 0, 0, .35, 0, 0); q.clearRect(0, 0, MOON, MOON); const g = q.createRadialGradient(c, c, 0, c, c, c); g.addColorStop(0, `rgba(240,240,230,${.85 * halo})`); g.addColorStop(.2, `rgba(232,236,234,${.6 * halo})`); g.addColorStop(.42, `rgba(200,218,234,${.16 * halo})`); g.addColorStop(1, "rgba(190,210,230,0)"); q.fillStyle = g; q.fillRect(0, 0, MOON, MOON);
 }
 function drawStars() {
   art.clouds.width = art.fall.width = M.vw; art.clouds.height = Math.round(.86 * M.vh); art.fall.height = M.vh; art.mini.width = Math.ceil(M.vw / 9); art.mini.height = Math.ceil(.86 * M.vh / 9);
   const { vw, vh } = M, d = Math.min(2, devicePixelRatio || 1), c = art.stars, x = c.getContext("2d"); c.width = vw * d; c.height = vh * d; c.style.width = vw + "px"; c.style.height = vh + "px"; x.scale(d, d);
   /* no star behind a word, on the first screen or on the last */
-  const words = [[".hero nav a, h1, .who > *, .hero li", 0], ["#contact .meta, #contact h2, .mail, #contact li", M.end]].flatMap(([q, y]) => [...document.querySelectorAll(q)].map(e => { const r = e.getBoundingClientRect(), t = r.top + scrollY - y; return [r.left - 6, t - 4, r.right + 6, t + r.height + 4]; }));
-  STARS.forEach(([a, b, s]) => { const X = a / 2100 * vw, Y = b / 560 * vh * .6; if (words.some(w => X > w[0] && X < w[2] && Y > w[1] && Y < w[3])) return; x.fillStyle = `rgba(250,240,220,${.36 + s * .16})`; x.beginPath(); x.arc(X, Y, s * .7, 0, 7); x.fill(); });
+  const words = M.words.flat();
+  STARS.forEach(([a, b, s]) => { const X = a / 2100 * vw, Y = b / 560 * vh * .6; if (words.some(w => X > w[0] - 6 && X < w[2] + 6 && Y > w[1] - 4 && Y < w[3] + 4)) return; x.fillStyle = `rgba(250,240,220,${.36 + s * .16})`; x.beginPath(); x.arc(X, Y, s * .7, 0, 7); x.fill(); });
 }
 const column = (x, c, y0, y1) => { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, c[0]); g.addColorStop(.5 / .84, c[1]); g.addColorStop(1, c[2]); return g; };
-function paintAir(p, grey) {
-  if (Math.abs(p - painted) < .0006 && Math.abs(grey - greyed) < .002) return; painted = p; greyed = grey;
-  const c = art.tones = ["top", "mid", "low"].map(k => css(mix(ramp(DAWN[k], p), ramp(GREY[k], p), grey)));
+/* p: the hour of the sky, grey: how closed the clouds are, moon: how much light it gives, gloom: how much light the weather takes, side: morning 0, evening 1 */
+function paintAir(...now) {
+  if (painted && now.every((v, i) => Math.abs(v - painted[i]) < .0008)) return; painted = now;
+  const [p, grey, moon, gloom, side] = now, night = 1 - smooth(.08, .42, p), low = smooth(.4, .56, p) * (1 - smooth(.72, .98, p)) * (1 - grey);
+  const c = art.tones = ["top", "mid", "low"].map((k, i) => {
+    let q = mix(ramp(DAWN[k], p), ramp(GREY[k], p), grey);
+    if (night) q = mix(mix(q, [4, 11, 20], .5 * night * (1 - moon)), [58, 92, 124], .2 * night * moon * (1 - .3 * i)); /* darker without the moon, bluer with it */
+    if (low) q = mix(q, side > .5 ? [240, 150, 74] : [238, 178, 170], [.03, .1, .2][i] * low * Math.abs(2 * side - 1)); /* rose in the morning, gold in the evening */
+    return css(mix(q, [30, 40, 50], gloom * lerp(.3, [.04, .12, .18][i], smooth(.4, .6, p)))); /* by day it darkens from below, the words stand in the upper part */
+  });
   const a = art.air.getContext("2d", { willReadFrequently: true }); a.fillStyle = column(a, c, 0, 256 * .84); a.fillRect(0, 0, 4, 256);
   const q = art.veil.getContext("2d", { willReadFrequently: true }), at = z => (z - .45) / .45 * 128;
   q.globalCompositeOperation = "copy"; q.fillStyle = column(q, c, at(0), at(.84)); q.fillRect(0, 0, 4, 128); q.globalCompositeOperation = "destination-in";
   const g = q.createLinearGradient(0, at(.46), 0, at(.6)); for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, `rgba(0,0,0,${smooth(0, 6, i)})`); q.fillStyle = g; q.fillRect(0, 0, 4, 128);
 }
 /* each cloud hangs over a place on the land, so there can be clouds over Peshawar and none over Notre Dame */
-function drawClouds({ left, k, ground, p, grey, fog }) {
+function drawClouds({ left, k, ground, p, grey, fog, moon, gloom }) {
   const { vw } = M, c = art.clouds, x = c.getContext("2d"), sky = ground + .69 * H * k; x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, vw, c.height);
   CLOUDS.forEach(o => {
     const a = clamp((lerp(nowSky.cp, nowSky.cn, smooth(2200, 3000, o.x)) - o.rank) * 6), w = o.w * k, sx = (o.x - left) * k - w / 2; if (a <= .002 || sx > vw || sx + w < 0) return;
     x.globalAlpha = a * lerp(.86, .6, grey) * (1 - smooth(.2, .6, fog)); x.drawImage(art.puffs[o.s], sx, o.y * sky, w, w * .3);
   });
-  x.globalAlpha = 1; x.globalCompositeOperation = "source-in"; x.fillStyle = css(mix(ramp(PUFF.fair, p), ramp(PUFF.full, p), grey)); x.fillRect(0, 0, vw, c.height);
+  x.globalAlpha = 1; x.globalCompositeOperation = "source-in"; x.fillStyle = css(mix(mix(mix(ramp(PUFF.fair, p), ramp(PUFF.full, p), grey), [132, 154, 174], .4 * moon * (1 - smooth(.08, .42, p))), [38, 48, 58], lerp(.26, .1, smooth(.4, .6, p)) * gloom)); x.fillRect(0, 0, vw, c.height); /* the moon lights them too */
   const m = art.mini, q = m.getContext("2d"); q.clearRect(0, 0, m.width, m.height); q.imageSmoothingQuality = "high"; q.drawImage(c, 0, 0, m.width, m.height);
 }
 /* rain and snow fall only over the place where they fall. They pass behind the window */
 let pouring = false, pourAt = 0, seen = null;
 const wet = () => nowSky.rp + nowSky.sp + nowSky.rn + nowSky.sn > 0;
 function pour(t) {
-  const { vw, vh } = M, x = art.fall.getContext("2d"), dt = clamp(t - pourAt, 0, 50) / 1000, n = Math.round(clamp(vw * vh / 5200, 90, 260)), light = seen.p > .52, rain = [new Path2D(), new Path2D()], snow = new Path2D(); pourAt = t;
+  const { vw, vh } = M, x = art.fall.getContext("2d"), dt = clamp(t - pourAt, 0, 50) / 1000, n = Math.round(clamp(vw * vh / 2900, 130, 460)), light = seen.p > .52, rain = [new Path2D(), new Path2D()], snow = new Path2D(); pourAt = t;
   for (let i = 0; i < n; i++) {
-    const o = DROPS[i], X = seen.left + o.x * vw / seen.k, here = X > 2600, part = here ? smooth(2600, 2950, X) : 1 - smooth(2250, 2600, X), wetness = (here ? nowSky.rn : nowSky.rp) * part, white = (here ? nowSky.sn : nowSky.sp) * part, flake = white > wetness, on = (i + .5) / n < Math.max(wetness, white);
+    const o = DROPS[i], X = seen.left + o.x * vw / seen.k, here = X > 2600, part = here ? smooth(2600, 2950, X) : 1 - smooth(2250, 2600, X), wetness = (here ? nowSky.rn : nowSky.rp) * part, white = (here ? nowSky.sn : nowSky.sp) * part, flake = white > wetness, on = (i + .5) / n < Math.max(.62 * wetness, white * lerp(.5, 1, white));
     if (flake) { o.y += (34 + 62 * o.z) * dt / vh; o.x += Math.sin(t / 1400 + o.q) * 9 * dt / vw; } else { o.y += (760 + 560 * o.z) * dt / vh; o.x -= (90 + 60 * o.z) * dt / vw; }
     if (o.y > 1.04) { o.y = -.04; o.x = Math.random(); } if (o.x < 0) o.x += 1; else if (o.x > 1) o.x -= 1; if (!on) continue;
     const a = o.x * vw, b = o.y * vh; if (flake) { const R = .9 + 2.1 * o.z * o.z; snow.moveTo(a + R, b); snow.arc(a, b, R, 0, 7); } else { const L = 12 + 14 * o.z, q = rain[o.z > .5 ? 1 : 0]; q.moveTo(a, b); q.lineTo(a - L * .117, b + L); }
@@ -978,6 +1079,7 @@ function drawLens(s) {
   const x = lens.getContext("2d"), Q = art.soft, z = SUN * s.ks, pic = (i, a, ...at) => { if (a > .002) { x.globalAlpha = a; x.drawImage(i, ...at); } };
   const behind = () => {
     x.globalAlpha = 1; x.fillStyle = column(x, art.tones, 0, vh * .84); x.fillRect(left, top, w, h);
+    pic(Q.moon, s.shine, s.mx - MOON / 2 * s.ks, s.my - MOON / 2 * s.ks, MOON * s.ks, MOON * s.ks);
     pic(Q.early, s.early, s.sx - z / 2, s.sy - z / 2, z, z); pic(Q.late, s.late, s.sx - z / 2, s.sy - z / 2, z, z);
     pic(art.mini, s.cloudy ? 1 : 0, 0, 0, M.vw, art.clouds.height);
     pic(Q.land, s.dark < .998 ? 1 : 0, -s.left * s.k, s.ground, LAND_W * s.k, H * s.k); pic(Q.dusk, s.dark, -s.left * s.k, s.ground, LAND_W * s.k, H * s.k);
@@ -997,21 +1099,32 @@ const STOPS = [[460, LIB_AT], [700, 4446], [820, 4420], [1330, 4150], [1590, 410
 function place() {
   const y = now, { vh, vw, y0 } = M, [end, noon, last] = M.span, full = (vh + 2) / H, S = nowSky, travel = clamp((y - .3 * vh) / Math.max(1, end - .6 * vh));
   /* the sky goes from the hour in Peshawar to the hour at Notre Dame. If it is day at one end and night at the other, the sun rises or sets just before Research */
-  const a = S.start, b = S.end, rise = a < .5 && b > .5, set = a > .5 && b < .5, A = rise ? .43 : set ? .6 : lerp(a, b, .46), B = rise ? .6 : set ? .38 : lerp(a, b, .6), p = frames([[0, a], [y0, lerp(a, A, .2)], [noon - .3 * vh, A], [noon - .04 * vh, B], [last, lerp(B, b, .85)], [end, b]], y);
+  const rise = S.start < .5 && S.end > .5, set = S.start > .5 && S.end < .5;
+  /* from a at the start to b at the end. In between, the values for a sunrise or a sunset: the first when it begins, the second when it is over */
+  const from = (a, b, up, down) => { const [A, B] = rise ? up : set ? down : [lerp(a, b, .46), lerp(a, b, .6)]; return frames([[0, a], [y0, lerp(a, A, .2)], [noon - .3 * vh, A], [noon - .04 * vh, B], [last, lerp(B, b, .85)], [end, b]], y); };
+  const p = from(S.start, S.end, [.43, .6], [.6, .38]), high = from(S.up, S.un, [-.6, 0], [0, -.8]), side = from(S.hp, S.hn, [0, 0], [1, 1]);
   const near = smooth(end - .6 * vh, end, y), zoom = Math.max(lerp(M.start, M.zoom, smooth(0, vh, y)) + (M.last - M.zoom) * near, vw / full / 4400), k = zoom * full, s = vw / k, first = 1 - smooth(0, vh, y), lift = M.lift * near + M.lift0 * first, ground = vh + 2 - lift - k * H;
   const left = lerp(Math.max(s / 2, 640), Math.min(LAND_W - s / 2, frames(STOPS, s)), travel) - s / 2;
   const t = smooth(.3, .7, travel), cloud = lerp(S.cp, S.cn, t), fog = .85 * lerp(S.fp, S.fn, t), grey = smooth(.45, 1, cloud), clear = 1 - smooth(.5, .95, cloud), mist = css(ramp(MIST, p)), cloudy = S.cp + S.cn > .01;
-  const dark = Math.max(1 - smooth(.36, .58, p), .14 * smooth(.6, 1, cloud)), ks = full * .8 * lerp(1, M.disc, near), sx = vw * sunX(vw), high = vh * (frames([[.46, .85], [.6, .797], [.86, .42], [1, .359]], p) - .15 * first), /* on the first and the last screen the sun keeps clear of the text and the portrait */ sy = Math.max(high, lerp(high, M.over1, first), lerp(high, M.under, near)), late = smooth(.52, .72, p) * clear, early = (1 - smooth(.72, .86, p)) * clear * smooth(0, .25, p); /* no glow on the horizon at night */
+  const gloom = lerp(S.gp, S.gn, t), night = 1 - smooth(.3, .6, p), moonUp = lerp(S.mup, S.mun, t), moon = lerp(S.mp, S.mn, t);
+  const dark = Math.max(1 - smooth(.36, .58, p), .22 * gloom), ks = full * .8 * lerp(1, M.disc, near) * lerp(1, M.disc0, first), late = smooth(.52, .72, p) * clear, early = (1 - smooth(.72, .86, p)) * clear * smooth(0, .25, p); /* no glow on the horizon at night */
+  /* they stand behind the land, at their real height above its horizon. On the first and the last screen they keep clear of the words */
+  const stand = (side, up, r) => { const X = acrossSky(vw, side), rim = ground + 692 * k, least = Math.max(first * clearOf(M.words[0], X, r), near * clearOf(M.words[1], X, r)); return [X, Math.max(least, up < 0 ? rim - up * .1 * vh : lerp(rim, Math.max(.2 * vh, least), up))]; };
+  const [sx, sy] = stand(side, high, 66 * ks), [mx, my] = stand(lerp(S.msp, S.msn, t), moonUp, 40 * ks), shine = clear * lerp(.4 * smooth(.15, .4, moonUp), 1, night) * smooth(-.9, -.3, moonUp) * (rise || set ? 1 - smooth(.2, .4, p) * smooth(0, .12, travel) * (1 - smooth(.88, 1, travel)) : 1); /* by day the moon is a pale shape, seen only where the sky is blue. It is gone while the sun rises or sets on the way */
   if (day !== p > .52) { day = p > .52; win.classList.toggle("day", day); }
-  paintAir(p, grey); show(art.stars, (1 - smooth(.2, .46, p)) * (1 - smooth(.15, .85, cloud))); show(art.late, late);
-  show(art.clouds, cloudy ? 1 : 0); if (cloudy) drawClouds({ left, k, ground, p, grey, fog });
+  paintAir(p, grey, moon, gloom, side); show(art.stars, (1 - smooth(.2, .46, p)) * (1 - smooth(.15, .85, cloud)) * (1 - .6 * moon)); show(art.late, late); show(art.moon, shine);
+  put(art.moon, "filter", moonUp < .3 ? `sepia(${(.75 * (1 - smooth(0, .3, moonUp))).toFixed(2)})` : "none"); /* it is yellow when it is low */
+  const path = near * Math.max(night * moon * clear * smooth(0, .06, moonUp), (1 - night) * late * smooth(0, .06, high) * (1 - .75 * smooth(.2, .8, high))); show(art.glade, .8 * path);
+  if (path > .002) art.glade.style.transform = `translate3d(${(night > .5 ? mx : sx) - 65 * k}px,${ground + 781 * k}px,0) scale(${k / 1.4})`;
+  show(art.clouds, cloudy ? 1 : 0); if (cloudy) drawClouds({ left, k, ground, p, grey, fog, moon, gloom });
   show(art.fog, fog); if (fog > .002) put(art.fog, "background", `linear-gradient(transparent 34%,${mist} 80%)`); show(art.snow.firstChild, dark); seen = { left, k, p }; startPour(); show(art.early, early);
   show(art.dusk, dark); put(art.land, "visibility", dark > .998 ? "hidden" : "visible"); show(art.veil, smooth(M.end - 1.25 * vh, M.end - .9 * vh, scrollY) * (1 - smooth(M.end - .1 * vh, M.end - .01 * vh, scrollY))); /* hides the last text while it comes up behind the buildings, and is gone when it has arrived */
   put(art.snow, "height", lift > 0 ? Math.ceil(lift + 4) + "px" : "0px"); art.snow.style.transform = `translate3d(${-left * k}px,0,0) scaleX(${k})`;
   const o = clamp(1 - (ground + FIELD * k - M.foot + scrollY) / 12); put(foot, "opacity", o.toFixed(2)); put(foot, "pointerEvents", o < .3 ? "none" : "auto"); /* the last lines of the first screen fade before they reach the fort */
   art.land.style.transform = art.dusk.style.transform = `translate3d(${-left * k}px,${ground}px,0) scale(${k / unit})`;
   art.early.style.transform = art.late.style.transform = `translate3d(${sx - SUN / 2 * ks}px,${sy - SUN / 2 * ks}px,0) scale(${ks / unit})`;
-  drawLens({ k, left, ground, sx, sy, ks, dark, late, early, cloudy, fog, mist });
+  art.moon.style.transform = `translate3d(${mx}px,${my}px,0) rotate(${lerp(S.tp, S.tn, t)}rad) scale(${ks / 1.4}) translate(${-.7 * MOON}px,${-.7 * MOON}px)`;
+  drawLens({ k, left, ground, sx, sy, mx, my, shine, ks, dark, late, early, cloudy, fog, mist });
 }
 let now = 0, moving = false, before = 0;
 function glide(t) {
@@ -1024,7 +1137,7 @@ function glide(t) {
 function wake() { if (!moving) { moving = true; before = performance.now(); requestAnimationFrame(glide); } }
 function layout() {
   measure(); if (!art || Math.abs(fineness() / unit - 1) > .2) draw();
-  painted = -1; here = -1; drawStars(); now = scrollY; follow(); place(); lit = day ? 1 : 0; place();
+  painted = null; here = -1; drawStars(); now = scrollY; follow(); place(); lit = day ? 1 : 0; place();
 }
 addEventListener("scroll", () => { follow(); wake(); }, { passive: true });
 new ResizeObserver(() => { if (M && !body.classList.contains("still")) { reach(); follow(); wake(); } }).observe(text);
@@ -1048,10 +1161,11 @@ addEventListener("resize", later); addEventListener("load", later); if (document
    7. LIVE. The hour and the weather in Peshawar and at Notre Dame
    The hours and the season are worked out here. The weather comes from open-meteo.com, which needs no key; the page
    sends it only the two places. If there is no answer, the page shows a clear sky and what is usual for the season.
-   To see another day, add it to the address: index.html?try=snow or ?try=fall,rain,night
-   Words: winter spring summer fall, clear cloudy overcast fog rain snow, day dusk night morning
-   The hour is the one at Notre Dame. Peshawar is nine or ten hours ahead: night when it is day here, day when it is
-   night here, and with "morning" the sun is up at both, as on a summer morning
+   The sun and the moon stand where they really stand over each place at that minute, and the moon has its real phase.
+   To see another day, add it to the address: index.html?try=snow or ?try=fall,rain,night or ?at=20:30
+   Words: dawn morning noon afternoon evening dusk night midnight, winter spring summer fall, fullmoon halfmoon newmoon,
+   clear cloudy overcast fog drizzle rain storm flurries snow blizzard, white (snow on the ground)
+   The hour is the one at Notre Dame. Peshawar is nine or ten hours ahead: night when it is day here, day when it is night here
    ============================================================ */
 const WEATHER = {
   0: ["clear"], 1: ["mostly clear"], 2: ["partly cloudy"], 3: ["overcast"], 45: ["fog", "fog", .85], 48: ["freezing fog", "fog", .95],
@@ -1061,37 +1175,82 @@ const WEATHER = {
   85: ["snow showers", "snow", .45], 86: ["heavy snow showers", "snow", .9], 95: ["thunderstorm", "rain", .9], 96: ["thunderstorm, hail", "rain", 1], 99: ["thunderstorm, hail", "rain", 1]
 };
 const AT = { nd: [41.703, -86.239, "America/Indiana/Indianapolis"], pw: [34.009, 71.569, "Asia/Karachi"] };
-/* how high the sun stands, in degrees */
-function sunHeight(t, lat, lon) {
-  const R = Math.PI / 180, d = t / 864e5 - 10957.5, g = (357.529 + .98560028 * d) * R, L = (280.459 + .98564736 * d + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * R, e = 23.439 * R;
-  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L)), turn = ((18.697374558 + 24.06570982441908 * d) * 15 + lon) * R - ra;
-  return Math.asin(Math.sin(lat * R) * Math.sin(dec) + Math.cos(lat * R) * Math.cos(dec) * Math.cos(turn)) / R;
+/* where the sun and the moon stand. alt: how high, in degrees. side: 0 where it rises (east, on the left, as we look south),
+   1 where it sets. For the moon also how much of it is lit, how it is tilted, and how bright that makes it: a half moon
+   gives about a tenth of the light of a full one */
+const RAD = Math.PI / 180;
+function bodies(t, lat, lon) {
+  const { sin, cos, asin, acos, atan2, tan } = Math, d = t / 864e5 - 10957.5, S = a => sin(a * RAD), e = 23.439 * RAD, f = lat * RAD;
+  const g = 357.529 + .98560028 * d, q = 280.459 + .98564736 * d, ls = (q + 1.915 * S(g) + .02 * S(2 * g)) * RAD;
+  const L = 218.316 + 13.176396 * d, M = 134.963 + 13.064993 * d, F = 93.272 + 13.22935 * d, D = L - q;
+  const lm = (L + 6.289 * S(M) + 1.274 * S(2 * D - M) + .658 * S(2 * D) + .214 * S(2 * M) - .186 * S(g) - .114 * S(2 * F)) * RAD, bm = (5.128 * S(F) + .281 * S(M + F) + .278 * S(M - F) + .173 * S(2 * D - F)) * RAD;
+  const star = ((18.697374558 + 24.06570982441908 * d) * 15 + lon) * RAD;
+  const at = (l, b) => {
+    const ra = atan2(sin(l) * cos(e) - tan(b) * sin(e), cos(l)), dec = asin(sin(b) * cos(e) + cos(b) * sin(e) * sin(l)), turn = atan2(sin(star - ra), cos(star - ra)), half = acos(clamp(-tan(f) * tan(dec), -1, 1)) || 1;
+    return { ra, dec, turn, alt: asin(sin(f) * sin(dec) + cos(f) * cos(dec) * cos(turn)) / RAD, side: clamp((turn + half) / (2 * half)) };
+  };
+  const sun = at(ls, 0), moon = at(lm, bm), apart = acos(clamp(cos(bm) * cos(lm - ls), -1, 1)), phase = 180 - apart / RAD;
+  const limb = atan2(cos(sun.dec) * sin(sun.ra - moon.ra), sin(sun.dec) * cos(moon.dec) - cos(sun.dec) * sin(moon.dec) * cos(sun.ra - moon.ra)), lean = atan2(sin(moon.turn), tan(f) * cos(moon.dec) - sin(moon.dec) * cos(moon.turn));
+  moon.alt -= .95 * cos(moon.alt * RAD); /* the moon is near enough that it matters where on the earth one stands */
+  return { sun, moon: Object.assign(moon, { lit: (1 - cos(apart)) / 2, power: Math.pow(10, -.4 * (.026 * phase + 4e-9 * phase ** 4)), tilt: lean - Math.PI / 2 - limb, spin: Math.PI / 2 + limb }) };
 }
+/* the time on the wall there, as a number of milliseconds */
+const wall = (t, k) => { const q = {}; new Intl.DateTimeFormat("en-US", { timeZone: AT[k][2], hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(t).forEach(p => { q[p.type] = +p.value; }); return Date.UTC(q.year, q.month - 1, q.day, q.hour, q.minute, q.second); };
 /* where that is on the way from night (0) through the red sky (.36) and the sun on the horizon (.6) to full day (1) */
-const hourOf = (t, k) => { const a = sunHeight(+t, ...AT[k]); return a < -.8 ? .36 * smooth(-13, -.8, a) : .6 + .4 * clamp((a + .8) / 13); };
+const OVER12 = Math.sin(12.2 * RAD);
+const hourOf = a => a < -.8 ? .36 * smooth(-18, -.8, a) : a < 12.2 ? .6 + .4 * (a + .8) / 13 : 1 + (Math.sin(a * RAD) - OVER12) / (1 - OVER12); /* above 12 degrees its strength grows as the sine of its height */
+const climb = a => a < 0 ? -clamp(-a / 6) : Math.pow(clamp(a / 65), .8); /* how far up the picture it stands: 0 on the horizon, 1 at the top */
+/* all that the picture needs to know about one end of it */
+function skyOver(k, t, w) {
+  const { sun, moon } = bodies(+t, AT[k][0], AT[k][1]), h = wall(t, k) / 36e5 % 24;
+  return { alt: sun.alt, p: hourOf(sun.alt), up: climb(sun.alt), side: sun.side, moonAlt: moon.alt, moonUp: climb(moon.alt), moonSide: moon.side, tilt: moon.tilt, lit: moon.lit, spin: moon.spin, power: moon.power,
+    moon: Math.pow(moon.power * Math.max(0, Math.sin(moon.alt * RAD)), .4) * (1 - .75 * Math.pow(w.cloud, 3.4)), /* the eye makes less of a difference in light than there is */
+    cloud: w.cloud, awake: h >= 17 && h < 22 ? 1 : h >= 22 ? 1 - .33 * (h - 22) : h < 1 ? .34 - .16 * h : h < 5 ? .18 : h < 7 ? .18 + .31 * (h - 5) : .8 }; /* how many windows are lit at this hour */
+}
 const seasonOf = t => { const [m, d] = t.toLocaleDateString("en-US", { month: "numeric", day: "numeric", timeZone: AT.nd[2] }).split("/").map(Number), n = m * 100 + d; return n < 326 || n >= 1121 ? "winter" : n < 521 ? "spring" : n < 926 ? "summer" : "fall"; };
 const report = c => {
   const [words, kind, n = 0] = WEATHER[c.weather_code] || [""];
-  return { words, cloud: Math.max(clamp((c.cloud_cover || 0) / 100), kind ? .92 : 0), fog: kind === "fog" ? n : kind ? .2 * n : 0, rain: kind === "rain" ? n : 0, snow: kind === "snow" ? n : 0, depth: c.snow_depth || 0 };
+  const cloud = Math.max(clamp((c.cloud_cover || 0) / 100), kind ? .92 : 0);
+  /* gloom: how much of the light is lost. A cloud cover c takes away .75 c^3.4 of it (Kasten and Czeplak, 1980); rain and snow take more the heavier they are */
+  return { words, cloud, gloom: clamp(.45 * Math.pow(cloud, 3.4) + (kind === "rain" ? .45 : kind === "snow" ? .32 : .1) * n + (c.weather_code >= 95 ? .12 : 0)), fog: kind === "fog" ? n : kind ? .2 * n : 0, rain: kind === "rain" ? n : 0, snow: kind === "snow" ? n : 0, depth: c.snow_depth || 0 };
 };
-const tried = (new URLSearchParams(location.search).get("try") || "").toLowerCase().split(/[^a-z]+/).filter(Boolean), pick = (...w) => w.find(k => tried.includes(k));
-let scene = { season: "winter", white: true, light: false }, latest = { nd: null, pw: null }, weatherAt = 0;
-const goalSky = { start: 0, end: 1, cp: 0, cn: 0, fp: 0, fn: 0, rp: 0, rn: 0, sp: 0, sn: 0 }, nowSky = { ...goalSky };
-function clocks() {
-  const line = (id, k, more) => { const t = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: AT[k][2] }).toLowerCase(), w = latest[k] && latest[k].words; $(id).replaceChildren(`Now ${t}${w ? ", " + w : ""}`, ...(w ? more : [])); };
-  const a = el("a", "", "Open-Meteo"); a.href = "https://open-meteo.com/"; a.target = "_blank"; a.rel = "noopener"; line("there", "pw", []); line("home", "nd", [" (weather: ", a, ")"]);
+const asks = new URLSearchParams(location.search), tried = `${asks.get("try") || ""} ${asks.get("at") ? "at" : ""}`.toLowerCase().split(/[^a-z]+/).filter(Boolean), pick = (...w) => w.find(k => tried.includes(k));
+/* how far the clock is moved when another day or hour is tried, in milliseconds */
+function moved(at = asks.get("at")) {
+  let t = Date.now(); const season = { winter: [0, 15], spring: [3, 25], summer: [6, 5], fall: [9, 20] }[pick("winter", "spring", "summer", "fall")], full = pick("fullmoon", "newmoon", "halfmoon"), hour = pick("dawn", "morning", "noon", "day", "afternoon", "evening", "dusk", "night", "midnight");
+  if (season) t = Date.UTC(new Date().getUTCFullYear(), ...season, 17);
+  if (full) { const want = { fullmoon: 1, newmoon: 0, halfmoon: .5 }[full], days = Array.from({ length: 30 }, (_, i) => t + i * 864e5), off = q => Math.abs(bodies(q, ...AT.nd).moon.lit - want); t = days.reduce((a, b) => off(b) < off(a) ? b : a); }
+  const wallNow = wall(t, "nd"), gap = t - t % 1000 - wallNow, start = wallNow - wallNow % 864e5 + gap, high = m => bodies(start + m * 6e4, ...AT.nd).sun.alt, [h, m] = (at || "").split(":").map(Number);
+  const cross = (a, from, step) => { let q = from; while (Math.abs(q - from) < 720 && high(q) < a) q += step; return q; }; /* the minute at which the sun stands a degrees high, on the side from which one looks */
+  const minute = at && h >= 0 ? h * 60 + (m || 0) : { dawn: cross(-4, 0, 4), morning: 540, noon: 765, day: 765, afternoon: 930, evening: cross(4, 1439, -4), dusk: cross(-5, 1439, -4), night: 1290, midnight: 1439 }[hour];
+  return (minute === undefined ? t : start + minute * 6e4) - Date.now();
 }
+let ahead = tried.length ? moved() : 0; const clock = () => new Date(Date.now() + ahead);
+let scene = { season: "winter", white: true, light: false, key: "", pw: null, nd: null }, latest = { nd: null, pw: null }, weatherAt = 0;
+const goalSky = {}, nowSky = {}; /* what the picture shows at its two ends (…p Peshawar, …n Notre Dame), and what it is easing to */
+function clocks() {
+  const line = (id, k, more) => { const t = clock().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: AT[k][2] }).toLowerCase(), w = latest[k] && latest[k].words; $(id).replaceChildren(`Now ${t}${w ? ", " + w : ""}`, ...(w ? more : [])); };
+  const a = el("a", "", "Open-Meteo"); a.href = "https://open-meteo.com/"; a.target = "_blank"; a.rel = "noopener"; line("there", "pw", []); line("home", "nd", [" (weather: ", a, ")"]);
+  if (M && M.lines !== liveLines()) later(); /* a longer word can take one more line, then the picture has to make room for it */
+}
+const liveLines = () => foot.offsetHeight + $("home").offsetHeight;
 function setScene() {
-  const t = new Date(), { nd, pw } = latest, none = { cloud: 0, fog: 0, rain: 0, snow: 0 }, n = nd || none, w = pw || none, hour = { night: [.95, 0], dusk: [0, .36], day: [0, 1], morning: [.75, .75] }[pick("night", "dusk", "day", "morning")] || [hourOf(t, "pw"), hourOf(t, "nd")];
-  const light = hour[0] > .5, season = pick("winter", "spring", "summer", "fall") || seasonOf(t), white = nd ? nd.depth >= .01 || nd.snow > 0 : season === "winter";
-  Object.assign(goalSky, { start: hour[0], end: hour[1], cp: w.cloud, cn: n.cloud, fp: w.fog, fn: n.fog, rp: w.rain, rn: n.rain, sp: w.snow, sn: n.snow });
+  const t = clock(), { nd, pw } = latest, none = { cloud: 0, gloom: 0, fog: 0, rain: 0, snow: 0 }, n = nd || none, w = pw || none, a = skyOver("pw", t, w), b = skyOver("nd", t, n);
+  const light = a.p > .5, season = pick("winter", "spring", "summer", "fall") || seasonOf(t), white = nd ? nd.depth >= .01 || nd.snow > 0 : season === "winter", turns = Math.round((b.tilt - a.tilt) / 2 / Math.PI);
+  Object.assign(goalSky, { start: a.p, end: b.p, up: a.up, un: b.up, hp: a.side, hn: b.side, mup: a.moonUp, mun: b.moonUp, msp: a.moonSide, msn: b.moonSide, mp: a.moon, mn: b.moon, tp: a.tilt, tn: b.tilt - turns * 2 * Math.PI, cp: w.cloud, cn: n.cloud, gp: w.gloom, gn: n.gloom, fp: w.fog, fn: n.fog, rp: w.rain, rn: n.rain, sp: w.snow, sn: n.snow });
   $("contact").classList.toggle("night", goalSky.end < .5); document.querySelector(".hero").classList.toggle("day", goalSky.start > .5); clocks();
-  if (season !== scene.season || white !== scene.white || light !== scene.light) { scene = { season, white, light }; if (art) drawGround(); }
-  if (art) { painted = -1; wake(); } else Object.assign(nowSky, goalSky);
+  /* the light and the shadows are part of the drawing of the land, so it is drawn again when they have changed enough to be seen */
+  const step = e => [e.alt > -.8 ? Math.round(3 / Math.tan(Math.max(4, e.alt) * RAD)) : "night", e.moonAlt > 0 ? Math.round(2 / Math.tan(Math.max(8, e.moonAlt) * RAD)) : "", Math.round(e.moon * 6), Math.round(e.cloud * 4), Math.round(e.awake * 5)], key = [season, white, light, step(a), step(b)].join();
+  const last = scene; scene = { season, white, light, key, pw: a, nd: b }; if (art && last.key !== key) drawGround();
+  if (art && Math.abs(art.lit - b.lit) > .01) phase();
+  if (art) { painted = null; wake(); } else Object.assign(nowSky, goalSky);
 }
 async function askWeather() {
   weatherAt = Date.now();
-  if (tried.length) { const c = { clear: 0, cloudy: 2, overcast: 3, fog: 45, rain: 63, snow: 73 }[pick("clear", "cloudy", "overcast", "fog", "rain", "snow")] || 0, o = { cloud_cover: { 2: 50, 3: 100 }[c] || 0, snow_depth: c === 73 ? .1 : 0 }; latest = { nd: report({ weather_code: c, ...o }), pw: report({ weather_code: c === 73 ? 3 : c, ...o, cloud_cover: c === 73 ? 100 : o.cloud_cover }) }; }
+  if (tried.length) {
+    const c = { clear: 0, cloudy: 2, overcast: 3, fog: 45, drizzle: 51, rain: 63, storm: 95, flurries: 71, snow: 73, blizzard: 75 }[pick("clear", "cloudy", "overcast", "fog", "drizzle", "rain", "storm", "flurries", "snow", "blizzard")] || 0, flakes = c > 70 && c < 78, o = { weather_code: c, cloud_cover: { 2: 50, 3: 100, 63: 97, 95: 100, 73: 97, 75: 100 }[c] || 0, snow_depth: flakes || pick("white") ? .1 : 0 };
+    latest = { nd: report(o), pw: report(flakes ? { weather_code: 3, cloud_cover: 100 } : o) };
+  }
   else try {
     const stop = new AbortController(); setTimeout(() => stop.abort(), 9000);
     const a = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${AT.nd[0]},${AT.pw[0]}&longitude=${AT.nd[1]},${AT.pw[1]}&current=weather_code,cloud_cover,snow_depth`, { signal: stop.signal, referrerPolicy: "no-referrer" });
@@ -1100,8 +1259,10 @@ async function askWeather() {
   setScene();
 }
 setScene(); askWeather();
-setInterval(clocks, 15e3); setInterval(() => { if (!document.hidden && Date.now() - weatherAt > 6e5) askWeather(); }, 6e4); /* the clocks every quarter minute, the weather every ten minutes */
-document.addEventListener("visibilitychange", () => { if (document.hidden) return; startPour(); clocks(); if (Date.now() - weatherAt > 6e5) askWeather(); });
+/* the clocks every quarter minute, the sun and the moon every minute, the weather every ten minutes. Not while the picture moves */
+const tick = () => { if (document.hidden) return; if (moving) return void setTimeout(tick, 1000); if (Date.now() - weatherAt > 6e5) askWeather(); else setScene(); };
+setInterval(clocks, 15e3); setInterval(tick, 6e4);
+document.addEventListener("visibilitychange", () => { if (document.hidden) return; startPour(); tick(); });
 
 setTimeout(layout, 0);
 </script>
