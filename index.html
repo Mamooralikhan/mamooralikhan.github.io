@@ -437,8 +437,8 @@ const hillTop = (m, x) => {
   const e = 1 - smooth(m.end[0], m.end[1], x);
   return m.base - e * m.amp * (.16 + .84 * Math.pow(ridged(x * m.f, m.s), 1.5)) - 3 * noise1(x * .02, m.s);
 };
-const PEAK = (() => { let y = 455; for (let x = 0; x < 2800; x += 5) y = Math.min(y, hillTop(HILLS[0], x)); return y; })(), FIELD = 858; /* the highest point around the fort (its flag or a hill), and the open ground in front of it */
-const FORTRESS = 1336, CAMPUS = 2180; /* how wide the whole scene is at the start, and at the end */
+const PEAK = (() => { let y = 536; for (let x = 0; x < 2800; x += 5) y = Math.min(y, hillTop(HILLS[0], x)); return y; })(), FIELD = 858; /* the highest point around the fort (its roof or a hill), and the open ground in front of it */
+const FORTRESS = 1336, CAMPUS = 2006; /* how wide the view is at least: at the start the whole scene, at the end the lake with a tree at each edge, on a phone as on a computer */
 const plainTop = x => 692 + 5 * wav(x, .004, 77);
 const midTop = x => lerp(760 + 11 * wav(x, .005, 71), 726 + 3 * wav(x, .01, 73), smooth(2300, 3000, x));
 const nearTop = x => lerp(842 + 13 * wav(x, .006, 81), 902 + 10 * wav(x, .007, 83), smooth(2900, 3160, x));
@@ -475,8 +475,6 @@ const FORT = (() => {
     g.r("brickSh", x - a - 2, yt + 9, x + a + 2, yt + 12);
     const n = a > 20 ? 5 : 4, w = 5.5; for (let i = 0; i < n; i++) { const q = x - a - 1 + i * (2 * a + 2 - w) / (n - 1); g.r("brick", q, yt - 8, q + w, yt + 1); }
   };
-  g.l("brick", [[604, 596], [604, 462]], 2.6);
-  g.p("flag", catmull([[606, 464], [622, 460], [638, 467], [660, 463]], 6).concat(catmull([[660, 492], [638, 496], [622, 489], [606, 493]], 6)));
   g.r("cream", 470, 556, 596, 604); g.r("creamSh", 466, 553, 600, 558);
   for (let i = 0; i < 5; i++) g.p("lamp", archPts(487 + i * 23, 590, 10, 22));
   g.r("cream", 622, 540, 800, 604); g.r("creamSh", 617, 536, 805, 542);
@@ -663,14 +661,14 @@ const PUFF = { fair: prep([[0, "#2c4050"], [.3, "#54505f"], [.46, "#b5786c"], [.
 const MIST = prep([[0, "#34424d"], [.3, "#4d525b"], [.46, "#8f8480"], [.6, "#d3d6cf"], [1, "#d9e0df"]]);
 const COL = {
   brick: "#182c3b", brickSh: "#122330", brickLt: "#8d4a40", cream: "#22384a", creamSh: "#182b3a", lamp: "#f2b45c",
-  house: "#10212e", houseLt: "#54343a", houseSh: "#0c1a25", flag: "#182c3b",
+  house: "#10212e", houseLt: "#54343a", houseSh: "#0c1a25",
   stone: "#7f97a1", stoneSh: "#6b8592", stone2: "#9fb3ba", stone2Sh: "#879da7", roof: "#567080", roofLt: "#6d8794", dark: "#4d6675",
   gold: "#ecb03a", goldSh: "#c98828", goldLt: "#fde59c", snow: "#f6f9f6", snowSh: "#dbe6e6"
 };
 /* the fort and the houses in Peshawar by day */
 const SUNLIT = {
   brick: "#b0785a", brickSh: "#976249", brickLt: "#cb9874", cream: "#f1e5c8", creamSh: "#d5c29c", lamp: "#6f5a4c",
-  house: "#bd9670", houseLt: "#d8b58a", houseSh: "#977353", flag: "#3a4f5a"
+  house: "#bd9670", houseLt: "#d8b58a", houseSh: "#977353"
 };
 const canvas = (w, h, name = "") => { const c = document.createElement("canvas"); c.width = Math.round(w); c.height = Math.round(h); c.className = name; return c; };
 const DUST = (() => {
@@ -761,6 +759,7 @@ function shadowOf(e) {
 /* light: is the sun up in Peshawar? pw and nd: the shadows at each end */
 function drawLand(ctx, light, pw, nd) {
   const shade = (dark, bright) => light ? bright : dark;
+  const e = M.slim ? .046 : 0; /* on a phone the ground below the lake is tall, so there the sand of the road ends before the last view begins */
   const r = rng(150), W = LAND_W, on = GROUND[scene.white ? "snow" : scene.season], tone = { ...COL, snow: on.roof, snowSh: on.step }; for (const k in SUNLIT) tone[k] = shade(COL[k], SUNLIT[k]);
   const leaves = (S, i, x = ctx, flat) => {
     const sets = LEAVES[scene.season]; if (!sets) return; const q = rng(900 + i), root = S[0][4], R = root * (root > 10 ? .46 : .84), ends = S.filter(s => s[4] < root * .3), high = Math.min(...ends.map(s => s[3])), low = Math.max(...ends.map(s => s[3]));
@@ -786,9 +785,9 @@ function drawLand(ctx, light, pw, nd) {
     [[0, shade("#203f52", "#a08c6e")], [.2, shade("#464f55", "#ab9670")], [.4, shade("#935f48", "#bf9f70")]]
   ];
   HILLS.forEach((m, i) => { fill(under(x => hillTop(m, x), -12, m.end[1] + 60, 790), along(ctx, slopes[i])); if (i < 2) haze(.5 - i * .12); });
-  fill(under(plainTop, -12, W + 12, 860, 14), along(ctx, [[0, shade("#2a4757", "#b7ba90")], [.22, shade("#6b5f58", "#c3bb8c")], [.4, shade("#c9875a", "#d6c28d")], [.54, shade("#ecb877", "#e4cb95")], [.64, on.plain[0]], [.76, on.plain[1]], [1, on.plain[2]]]));
+  fill(under(plainTop, -12, W + 12, 860, 14), along(ctx, [[0, shade("#2a4757", "#b7ba90")], [.22, shade("#6b5f58", "#c3bb8c")], [.4, shade("#c9875a", "#d6c28d")], [.54, shade("#ecb877", "#e4cb95")], [.64 - e, on.plain[0]], [.76 - 3 * e, on.plain[1]], [1, on.plain[2]]]));
   fill(under(treesTop, 2830, W + 12, 740, 4), on.wood);
-  fill(under(midTop, -12, W + 12, 960, 12), along(ctx, [[0, shade("#1f3a4a", "#a5ae7b")], [.2, shade("#4a4a4a", "#b1b27c")], [.38, shade("#a36a48", "#c5b37c")], [.52, shade("#dca465", "#d6bd82")], [.59, scene.white ? "#eed7b0" : "#dcc48f"], [.65, on.mid[0]], [1, on.mid[1]]]));
+  fill(under(midTop, -12, W + 12, 960, 12), along(ctx, [[0, shade("#1f3a4a", "#a5ae7b")], [.2, shade("#4a4a4a", "#b1b27c")], [.38, shade("#a36a48", "#c5b37c")], [.52, shade("#dca465", "#d6bd82")], [.59 - e, scene.white ? "#eed7b0" : "#dcc48f"], [.65 - e, on.mid[0]], [1, on.mid[1]]]));
   fill(MOUND, shade("#1b3341", "#b99f70"));
   fill(ROAD, along(ctx, [[0, shade("#4a5d66", "#dccca3")], [.25, shade("#b0805f", "#e6d6aa")], [.55, shade("#fbdca6", "#f6e4bb")]]));
   cast(pw, 774, (x, c) => flat(FORT, x, c)); cast(pw, 802, (x, c) => POPLARS.forEach((p, i) => { if (i > 7) fill(p, c, x); }));
@@ -802,7 +801,7 @@ function drawLand(ctx, light, pw, nd) {
   mirror(ctx, x => { paint(BASILICA, x); paint(LIBRARY, x); CONIFERS.forEach(c => fill(c, on.pine, x)); paint(DOME, x); }, .66);
   [3380, 3890, 4400, 4860].forEach(x => shine(x, 110, "rgba(240,248,250,.22)", 9)); /* a little light on the water */
   BIG_TREES.forEach((S, i) => { branches(S, "#234253"); leaves(S, 6 + 2 * i); });
-  fill(under(nearTop, -12, W + 12, H + 12, 10), along(ctx, [[0, shade("#0a1924", "#b0b782")], [.2, shade("#16262f", "#b5b680")], [.38, shade("#573b30", "#bdaf79")], [.51, shade("#b87d4f", "#c6ae75")], [.58, scene.white ? "#e5c99e" : "#cfae74"], [.64, on.near[0]], [1, on.near[1]]]));
+  fill(under(nearTop, -12, W + 12, H + 12, 10), along(ctx, [[0, shade("#0a1924", "#b0b782")], [.2, shade("#16262f", "#b5b680")], [.38, shade("#573b30", "#bdaf79")], [.51, shade("#b87d4f", "#c6ae75")], [.58 - e, scene.white ? "#e5c99e" : "#cfae74"], [.64 - e, on.near[0]], [1, on.near[1]]]));
   cast({ ...pw, a: .75 * pw.a }, 850, (x, c) => { POPLARS.forEach((p, i) => { if (i < 8) fill(p, c, x); }); flat(HOUSES, x, c); });
   cast({ ...nd, a: .4 * nd.a, F: .33 * nd.F }, 934, (x, c) => /* flatter, so that it ends above the lower edge of the drawing */ BIG_TREES.forEach((S, i) => { branches(S, c, x); leaves(S, 6 + 2 * i, x, c); }));
   if (scene.season === "fall" && !scene.white) for (let i = 0; i < 420; i++) { const x = 2960 + r() * 2100, c = LEAVES.fall[i % 3]; sliver(ctx, x, nearTop(x) + 6 + 84 * Math.pow(r(), 1.4), r() * 6.3, 5 + r() * 7, 2, c[i % 2 + 1]); }
@@ -965,7 +964,8 @@ function measure() {
   const vh = $("sky").clientHeight, vw = $("sky").clientWidth, stick = parseFloat(getComputedStyle(win).top), box = win.getBoundingClientRect(), u = rem();
   M = { vh, vw, stick, y0: run.getBoundingClientRect().top + scrollY - stick, over: 0, near: .3 * view.clientHeight, w: box.width, h: win.offsetHeight, left: box.left, end: 0, round: parseFloat(getComputedStyle(win).borderTopLeftRadius), thick: win.offsetHeight > .8 * vh ? .14 : 0 }; reach(); /* a window that covers hills and buildings too needs thicker glass */
   M.zoom = clamp((1 - (stick + M.h) / vh) / .706 + .01, .4, .68); /* the spire and the dome stay clear of the window */
-  /* the last screen shows the whole campus and the lake with the trees on both sides, CAMPUS units wide. Where that makes it
+  M.slim = phone.matches || vh > vw; /* a phone, or a tablet held upright */
+  /* the last screen shows the whole campus and the lake with a tree at each edge, CAMPUS units wide. Where that makes it
      small (phones, upright tablets) it is lifted into the space between the links and the last line, and the ground goes on below it */
   const foot = $("contact").querySelector(".in").getBoundingClientRect().bottom - vh, from = $("contact").querySelector(".links").getBoundingClientRect().bottom - foot, till = $("contact").querySelector(".base").getBoundingClientRect().top - foot;
   const full = (vh + 2) / H, wide = vw / full / CAMPUS; M.last = Math.min(.82, wide, (vh - from - 10) / 706 / full, (till - from - 12) / 611 / full); /* the spire, 706 units above the lower edge, stays below the links, and the lake, which ends 95 units above it, stays above the last line */ const kl = M.last * full;
@@ -999,15 +999,19 @@ function drawGround() {
   const x = land.getContext("2d"); bathe(x, light ? sunlight(pw) : moonlight(pw, false), sunlight(nd)); if (!light) lanterns(x);
   if (art.land) { art.land.replaceWith(land); art.dusk.replaceWith(dusk); }
   Object.assign(art, { land, dusk }); art.soft.land = soften(land, .2, 12); art.soft.dusk = soften(dusk, .2, 12);
-  /* the strip that continues the ground, where the picture is lifted, takes the colours of the lowest line drawn */
-  const hem = c => { const d = c.getContext("2d").getImageData(0, c.height - 1, c.width, 1).data; return `linear-gradient(90deg,${Array.from({ length: 31 }, (_, i) => { const q = Math.round(i / 30 * (c.width - 1)) * 4; return css([d[q], d[q + 1], d[q + 2]]); })})`; };
+  /* the strip that continues the ground, where the picture is lifted, takes the colours of the lowest line drawn. Each
+     colour is the mean of a wide piece of that line, otherwise single dots would show as stripes */
+  const hem = c => {
+    const w = c.width, d = c.getContext("2d").getImageData(0, c.height - 1, w, 1).data, R = Math.round(w * .035);
+    return `linear-gradient(90deg,${Array.from({ length: 31 }, (_, i) => { const m = i / 30 * (w - 1), s = [0, 0, 0]; let n = 0; for (let x = Math.round(Math.max(0, m - R)); x <= Math.min(w - 1, m + R); x++, n++) for (let k = 0; k < 3; k++) s[k] += d[4 * x + k]; return `rgb(${s.map(v => (v / n).toFixed(2))})`; })})`;
+  };
   art.snow.style.background = hem(art.soft.land); art.snow.firstChild.style.background = hem(art.soft.dusk);
 }
 function draw() {
   unit = fineness();
   art = {
     air: canvas(4, 256, "air"), veil: canvas(4, 128, "veil"), stars: canvas(1, 1), clouds: canvas(1, 1), mini: canvas(1, 1), fall: canvas(1, 1), fog: el("div", "fog"), snow: el("div", "snow", el("div")), puffs: [0, 1, 2, 3, 4, 5].map(drawPuff),
-    moon: canvas(MOON * 1.4, MOON * 1.4), glade: sheet(130, 118, drawGlade, 1.4), lit: -1,
+    moon: canvas(MOON * 1.4, MOON * 1.4), glade: sheet(130, 118, drawGlade, 1.4), lit: -1, slim: M.slim,
     early: sheet(SUN, SUN, x => drawSun(x, false)), late: sheet(SUN, SUN, x => drawSun(x, true)), soft: { early: sheet(SUN, SUN, x => drawSun(x, false, true), .35), late: sheet(SUN, SUN, x => drawSun(x, true, true), .35), moon: canvas(MOON * .35, MOON * .35) }
   };
   phase(); drawGround(); $("sky").replaceChildren(art.air, art.stars, art.moon, art.early, art.late, art.clouds); $("land").replaceChildren(art.veil, art.snow, art.land, art.dusk, art.glade, art.fog, art.fall);
@@ -1136,7 +1140,7 @@ function glide(t) {
 }
 function wake() { if (!moving) { moving = true; before = performance.now(); requestAnimationFrame(glide); } }
 function layout() {
-  measure(); if (!art || Math.abs(fineness() / unit - 1) > .2) draw();
+  measure(); if (!art || art.slim !== M.slim || Math.abs(fineness() / unit - 1) > .2) draw();
   painted = null; here = -1; drawStars(); now = scrollY; follow(); place(); lit = day ? 1 : 0; place();
 }
 addEventListener("scroll", () => { follow(); wake(); }, { passive: true });
