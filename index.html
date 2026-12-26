@@ -122,10 +122,17 @@
 
   /* ---- my role in the studies: a line under Research, and the window it opens ---- */
   .claim { margin-top: .6rem; max-width: 50rem; font: 400 1.12rem/1.42 var(--say); } .mine { font-weight: 700; }
-  #my-role { --ink: #162834; --soft: #3b4e57; --mark: #8f3520; width: min(42rem, 100% - 2rem); max-width: none; max-height: 86vh; max-height: 86svh; margin: auto; padding: 0; border: 0; border-radius: 20px; background: #fbf4e6; color: var(--ink); overflow: auto; overscroll-behavior: contain; box-shadow: 0 24px 64px rgba(4, 13, 21, .45); }
-  #my-role::backdrop { background: rgba(6, 17, 26, .6); }
-  #my-role .in { padding: 1.5rem 1.8rem 1.8rem; font-size: 1.16rem; line-height: 1.48; } #my-role h2 { font-size: 1.7rem; } #my-role p { margin-top: .8rem; }
-  #my-role form { float: right; margin: 0 0 .5rem 1rem; } .shut { all: unset; box-sizing: border-box; cursor: pointer; padding: .3rem 0; font: 500 1.08rem/1.3 var(--say); text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 1.5px; text-underline-offset: .22em; }
+  /* it is made of the same glass as the main window: what lies behind it is softened, under a tint that is dark at night and light by day (.day) */
+  #my-role { --tint: rgba(12, 29, 43, .62); --gloss: rgba(255, 255, 255, .16); width: min(42rem, 100% - 2rem); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; border-radius: 26px; overflow: hidden; color: var(--ink); background: linear-gradient(118deg, var(--gloss), rgba(255, 255, 255, 0) 46%), var(--tint); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 24px 64px rgba(4, 13, 21, .42), 0 3px 10px rgba(4, 13, 21, .2), inset 0 0 26px rgba(255, 255, 255, .14); }
+  #my-role.day { --tint: rgba(255, 253, 247, .48); --gloss: rgba(255, 255, 255, .6); }
+  #my-role::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; padding: 1.5px; background: linear-gradient(118deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .25) 28%, rgba(255, 255, 255, .18) 64%, rgba(255, 250, 238, .8)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  #my-role::backdrop { background: rgba(6, 17, 26, .3); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #my-role { --tint: #1c3547; } #my-role.day { --tint: #f8f4ea; } }
+  @media (prefers-reduced-transparency: reduce) { #my-role { --tint: #1c3547; } #my-role.day { --tint: #f8f4ea; } }
+  @media (prefers-reduced-motion: no-preference) { #my-role[open] { animation: come .3s ease-out; } }
+  #my-role .in { max-height: 86vh; max-height: 86svh; overflow: auto; overscroll-behavior: contain; padding: 1.5rem 1.8rem 1.8rem; font-size: 1.16rem; line-height: 1.48; } #my-role h2 { font-size: 1.7rem; } #my-role p { margin-top: .8rem; }
+  #my-role form { float: right; margin: -.1rem -.4rem .5rem 1rem; } .shut { all: unset; box-sizing: border-box; cursor: pointer; padding: .34rem .95rem; border-radius: 99px; background: var(--fill); font: 500 1.08rem/1.3 var(--say); }
+  @media (hover: hover) { .shut:hover { box-shadow: inset 0 0 0 1.5px var(--mark); } }
   .shut:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
   html:has(#my-role[open]) { overflow: hidden; } /* the page behind stays where it is */
 
@@ -206,7 +213,7 @@
     .books { display: block; overflow: visible; } .book, .book h3 { display: block; } .book + .book { margin-top: 1.6rem; }
     .cover, .open .cover { display: block; margin: 0; padding: 0; background: none; box-shadow: none; break-after: avoid; } .cover::after { display: none; } .yr { margin-right: .6rem; }
     .page, .open .page { display: block !important; margin: 0; padding: .3rem 0 0; background: none; } .page > .main, .twin .page > .main { margin-top: .5rem; } #contact { margin-top: 2.5rem; }
-    #my-role { display: block !important; position: static; width: auto; max-height: none; margin: 2.5rem var(--side) 0; background: none; box-shadow: none; overflow: visible; } #my-role .in { padding: 0; } #my-role form, #my-role::backdrop { display: none; } html:has(#my-role[open]) { overflow: visible; }
+    #my-role { --ink: #162834; --mark: #8f3520; display: block !important; position: static; width: auto; margin: 2.5rem var(--side) 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; overflow: visible; } #my-role .in { max-height: none; padding: 0; overflow: visible; } #my-role form, #my-role::before, #my-role::backdrop { display: none; } html:has(#my-role[open]) { overflow: visible; }
   }
 </style>
 <!-- without JavaScript there is no picture and nothing to click, so all the text is simply shown -->
@@ -214,7 +221,7 @@
   #win { position: static; height: auto; box-shadow: none; } #win::before, .live { display: none; } #view { overflow: visible; -webkit-mask-image: none; mask-image: none; }
   .books { display: block; } .book, .book h3 { display: block; } .book + .book { margin-top: 1.8rem; } .book::before { content: attr(data-tag); color: var(--soft); }
   .book[data-at]::before { content: attr(data-at); } .book[data-at][data-when]::before { content: attr(data-at) ", " attr(data-when); } #contact { background: #f6e7cb; }
-  #my-role { display: block; position: relative; z-index: 3; max-height: none; margin: 2.5rem auto; } #my-role form { display: none; }
+  #my-role { display: block; position: relative; z-index: 3; margin: 2.5rem auto; } #my-role .in { max-height: none; } #my-role form { display: none; }
 </style></noscript>
 </head>
 <body id="top">
@@ -353,7 +360,6 @@
   <p>I worked on every collaborative study listed here, and I am proud of that work. The studies are in three groups, by my role: As Project Director, Managed in Pakistan, and Data and analysis.</p>
   <p>Since 2018, that work has included running field surveys, building and keeping relationships with government and institutions, managing teams, and cleaning and analyzing data.</p>
   <p>The authors are the researchers credited on each paper. I do not claim authorship of these papers. My contribution is acknowledged in all of these studies.</p>
-  <p>This description is my own and does not speak for the authors, their institutions or funders.</p>
   <p>super-RA and the Punjab constituency boundaries are my own independent work.</p>
 </div></dialog>
 
@@ -954,7 +960,7 @@ function go(id, keys, behavior = calm.matches ? "instant" : "smooth") {
    three groups of studies), and those links open it again. Close, the Esc key and a click outside it close it */
 const mine = $("my-role"); let outside = false, told = false;
 try { told = !!sessionStorage.getItem("my-role"); } catch { /* some viewers keep nothing, then it opens once per page load */ }
-function tell() { if (!mine.open) mine.showModal(); mine.scrollTop = 0; told = true; try { sessionStorage.setItem("my-role", "1"); } catch { /* as above */ } }
+function tell() { if (!mine.open) mine.showModal(); mine.querySelector(".in").scrollTop = 0; told = true; try { sessionStorage.setItem("my-role", "1"); } catch { /* as above */ } }
 mine.addEventListener("pointerdown", e => { outside = e.target === mine; });
 mine.addEventListener("click", e => { if (outside && e.target === mine) mine.close(); });
 document.addEventListener("click", e => {
@@ -1148,7 +1154,7 @@ function place() {
   /* they stand behind the land, at their real height above its horizon. On the first and the last screen they keep clear of the words */
   const stand = (side, up, r) => { const X = acrossSky(vw, side), rim = ground + 692 * k, least = Math.max(first * clearOf(M.words[0], X, r), near * clearOf(M.words[1], X, r)); return [X, Math.max(least, up < 0 ? rim - up * .1 * vh : lerp(rim, Math.max(.2 * vh, least), up))]; };
   const [sx, sy] = stand(side, high, 66 * ks), [mx, my] = stand(lerp(S.msp, S.msn, t), moonUp, 40 * ks), shine = clear * lerp(.4 * smooth(.15, .4, moonUp), 1, night) * smooth(-.9, -.3, moonUp) * (rise || set ? 1 - smooth(.2, .4, p) * smooth(0, .12, travel) * (1 - smooth(.88, 1, travel)) : 1); /* by day the moon is a pale shape, seen only where the sky is blue. It is gone while the sun rises or sets on the way */
-  if (day !== p > .52) { day = p > .52; win.classList.toggle("day", day); }
+  if (day !== p > .52) { day = p > .52; win.classList.toggle("day", day); mine.classList.toggle("day", day); }
   paintAir(p, grey, moon, gloom, side); show(art.stars, (1 - smooth(.2, .46, p)) * (1 - smooth(.15, .85, cloud)) * (1 - .6 * moon)); show(art.late, late); show(art.moon, shine);
   put(art.moon, "filter", moonUp < .3 ? `sepia(${(.75 * (1 - smooth(0, .3, moonUp))).toFixed(2)})` : "none"); /* it is yellow when it is low */
   const path = near * Math.max(night * moon * clear * smooth(0, .06, moonUp), (1 - night) * late * smooth(0, .06, high) * (1 - .75 * smooth(.2, .8, high))); show(art.glade, .8 * path);
