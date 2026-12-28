@@ -1202,8 +1202,10 @@ addEventListener("resize", later); addEventListener("load", later); if (document
 
 /* ============================================================
    7. LIVE. The hour and the weather in Peshawar and at Notre Dame
-   The hours and the season are worked out here. The weather comes from open-meteo.com, which needs no key; the page
-   sends it only the two places. If there is no answer, the page shows a clear sky and what is usual for the season.
+   The hours and the season are worked out here. The sky over Notre Dame is what the instruments at South Bend airport
+   (KSBN, api.weather.gov) last reported, which can be up to about an hour old. The weather in Peshawar and the snow on the ground
+   come from open-meteo.com, a weather model, which also stands in when the airport does not answer. Neither needs a key; the page
+   sends them only the places. If there is no answer from either, the page shows a clear sky and what is usual for the season.
    The sun and the moon stand where they really stand over each place at that minute, and the moon has its real phase.
    To see another day, add it to the address: index.html?try=snow or ?try=fall,rain,night or ?at=20:30
    Words: dawn morning noon afternoon evening dusk night midnight, winter spring summer fall, fullmoon halfmoon newmoon,
@@ -1215,7 +1217,8 @@ const WEATHER = {
   51: ["light drizzle", "rain", .2], 53: ["drizzle", "rain", .3], 55: ["heavy drizzle", "rain", .45], 56: ["freezing drizzle", "rain", .25], 57: ["freezing drizzle", "rain", .4],
   61: ["light rain", "rain", .35], 63: ["rain", "rain", .65], 65: ["heavy rain", "rain", 1], 66: ["freezing rain", "rain", .4], 67: ["freezing rain", "rain", .75],
   71: ["light snow", "snow", .35], 73: ["snow", "snow", .65], 75: ["heavy snow", "snow", 1], 77: ["snow grains", "snow", .3], 80: ["light showers", "rain", .4], 81: ["showers", "rain", .65], 82: ["heavy showers", "rain", 1],
-  85: ["snow showers", "snow", .45], 86: ["heavy snow showers", "snow", .9], 95: ["thunderstorm", "rain", .9], 96: ["thunderstorm, hail", "rain", 1], 99: ["thunderstorm, hail", "rain", 1]
+  85: ["snow showers", "snow", .45], 86: ["heavy snow showers", "snow", .9], 95: ["thunderstorm", "rain", .9], 96: ["thunderstorm, hail", "rain", 1], 99: ["thunderstorm, hail", "rain", 1],
+  broken: ["mostly cloudy"], sleet: ["sleet", "snow", .4] /* these two only the airport reports */
 };
 const AT = { nd: [41.703, -86.239, "America/Indiana/Indianapolis"], pw: [34.009, 71.569, "Asia/Karachi"] };
 /* where the sun and the moon stand. alt: how high, in degrees. side: 0 where it rises (east, on the left, as we look south),
@@ -1257,6 +1260,16 @@ const report = c => {
   /* gloom: how much of the light is lost. A cloud cover c takes away .75 c^3.4 of it (Kasten and Czeplak, 1980); rain and snow take more the heavier they are */
   return { words, cloud, gloom: clamp(.45 * Math.pow(cloud, 3.4) + (kind === "rain" ? .45 : kind === "snow" ? .32 : .1) * n + (c.weather_code >= 95 ? .12 : 0)), fog: kind === "fog" ? n : kind ? .2 * n : 0, rain: kind === "rain" ? n : 0, snow: kind === "snow" ? n : 0, depth: c.snow_depth || 0 };
 };
+/* what the airport reported, in the same terms as Open-Meteo: a weather code and how much of the sky is covered. Nothing if
+   the report is too old or says nothing about the sky */
+const COVER = { SKC: [0, 0], CLR: [0, 0], FEW: [1, 20], SCT: [2, 45], BKN: ["broken", 75], OVC: [3, 100], VV: [3, 100] };
+function airport(o) {
+  const layers = (o.cloudLayers || []).map(l => COVER[l.amount]).filter(Boolean); if (!layers.length || !(Date.now() - Date.parse(o.timestamp) < 6e6)) return null;
+  const [sky, cover] = layers.reduce((a, b) => b[1] > a[1] ? b : a), now = (o.presentWeather || []).filter(w => !w.inVicinity && !/blowing|drifting|patches|shallow|partial/.test(w.modifier || ""));
+  const is = (kind, light, plain, heavy, cold, icy, wet, showers) => { const w = now.find(q => kind.test(q.weather || "")); if (!w) return; const by = (a, b, c) => w.intensity === "light" ? a : w.intensity === "heavy" ? c : b, m = w.modifier || ""; return cold && /freezing/.test(m) ? by(cold, icy, icy) : wet && /showers/.test(m) ? by(wet, showers, showers + 1) : by(light, plain, heavy); };
+  const code = is(/^thunderstorm/, 95, 95, 95) || is(/^snow(_pellets)?$/, 71, 73, 75, 0, 0, 85, 85) || is(/^ice_pellets$/, "sleet", "sleet", "sleet") || is(/^rain$/, 61, 63, 65, 66, 67, 80, 81) || is(/^drizzle$/, 51, 53, 55, 56, 57) || is(/^snow_grains$/, 77, 77, 77) || is(/^fog$/, 45, 45, 45, 48, 48);
+  return { weather_code: code || sky, cloud_cover: cover };
+}
 const asks = new URLSearchParams(location.search), tried = `${asks.get("try") || ""} ${asks.get("at") ? "at" : ""}`.toLowerCase().split(/[^a-z]+/).filter(Boolean), pick = (...w) => w.find(k => tried.includes(k));
 /* how far the clock is moved when another day or hour is tried, in milliseconds */
 function moved(at = asks.get("at")) {
@@ -1273,13 +1286,14 @@ let scene = { season: "winter", white: true, light: false, key: "", pw: null, nd
 const goalSky = {}, nowSky = {}; /* what the picture shows at its two ends (…p Peshawar, …n Notre Dame), and what it is easing to */
 function clocks() {
   const line = (id, k, more) => { const t = clock().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: AT[k][2] }).toLowerCase(), w = latest[k] && latest[k].words; $(id).replaceChildren(`Now ${t}${w ? ", " + w : ""}`, ...(w ? more : [])); };
-  const a = el("a", "", "Open-Meteo"); a.href = "https://open-meteo.com/"; a.target = "_blank"; a.rel = "noopener"; line("there", "pw", []); line("home", "nd", [" (weather: ", a, ")"]);
+  const from = (name, url) => { const a = el("a", "", name); a.href = url; a.target = "_blank"; a.rel = "noopener"; return a; }, field = latest.nd && latest.nd.field;
+  line("there", "pw", []); line("home", "nd", [" (weather: ", ...(field ? [from("South Bend airport", "https://forecast.weather.gov/data/obhistory/KSBN.html"), ", "] : []), from("Open-Meteo", "https://open-meteo.com/"), ")"]);
   if (M && M.lines !== liveLines()) later(); /* a longer word can take one more line, then the picture has to make room for it */
 }
 const liveLines = () => foot.offsetHeight + $("home").offsetHeight;
 function setScene() {
   const t = clock(), { nd, pw } = latest, none = { cloud: 0, gloom: 0, fog: 0, rain: 0, snow: 0 }, n = nd || none, w = pw || none, a = skyOver("pw", t, w), b = skyOver("nd", t, n);
-  const light = a.p > .5, season = pick("winter", "spring", "summer", "fall") || seasonOf(t), white = nd ? nd.depth >= .01 || nd.snow > 0 : season === "winter", turns = Math.round((b.tilt - a.tilt) / 2 / Math.PI);
+  const light = a.p > .5, season = pick("winter", "spring", "summer", "fall") || seasonOf(t), white = nd && nd.snow > 0 || (nd && nd.depth !== null ? nd.depth >= .01 : season === "winter"), turns = Math.round((b.tilt - a.tilt) / 2 / Math.PI);
   Object.assign(goalSky, { start: a.p, end: b.p, up: a.up, un: b.up, hp: a.side, hn: b.side, mup: a.moonUp, mun: b.moonUp, msp: a.moonSide, msn: b.moonSide, mp: a.moon, mn: b.moon, tp: a.tilt, tn: b.tilt - turns * 2 * Math.PI, cp: w.cloud, cn: n.cloud, gp: w.gloom, gn: n.gloom, fp: w.fog, fn: n.fog, rp: w.rain, rn: n.rain, sp: w.snow, sn: n.snow });
   $("contact").classList.toggle("night", goalSky.end < .5); document.querySelector(".hero").classList.toggle("day", goalSky.start > .5); clocks();
   /* the light and the shadows are part of the drawing of the land, so it is drawn again when they have changed enough to be seen */
@@ -1294,11 +1308,14 @@ async function askWeather() {
     const c = { clear: 0, cloudy: 2, overcast: 3, fog: 45, drizzle: 51, rain: 63, storm: 95, flurries: 71, snow: 73, blizzard: 75 }[pick("clear", "cloudy", "overcast", "fog", "drizzle", "rain", "storm", "flurries", "snow", "blizzard")] || 0, flakes = c > 70 && c < 78, o = { weather_code: c, cloud_cover: { 2: 50, 3: 100, 63: 97, 95: 100, 73: 97, 75: 100 }[c] || 0, snow_depth: flakes || pick("white") ? .1 : 0 };
     latest = { nd: report(o), pw: report(flakes ? { weather_code: 3, cloud_cover: 100 } : o) };
   }
-  else try {
-    const stop = new AbortController(); setTimeout(() => stop.abort(), 9000);
-    const a = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${AT.nd[0]},${AT.pw[0]}&longitude=${AT.nd[1]},${AT.pw[1]}&current=weather_code,cloud_cover,snow_depth`, { signal: stop.signal, referrerPolicy: "no-referrer" });
-    if (a.ok) { const [nd, pw] = (await a.json()).map(o => report(o.current)); latest = { nd, pw }; }
-  } catch { /* no answer: what was shown last stays, only the hour moves on */ }
+  else {
+    const get = async url => { const stop = new AbortController(); setTimeout(() => stop.abort(), 9000); try { const a = await fetch(url, { signal: stop.signal, referrerPolicy: "no-referrer" }); return a.ok ? await a.json() : null; } catch { return null; } };
+    const [model, field] = await Promise.all([get(`https://api.open-meteo.com/v1/forecast?latitude=${AT.nd[0]},${AT.pw[0]}&longitude=${AT.nd[1]},${AT.pw[1]}&current=weather_code,cloud_cover,snow_depth`), get("https://api.weather.gov/stations/KSBN/observations/latest")]);
+    const real = field && field.properties && airport(field.properties), [nd, pw] = model ? model.map(o => o.current) : [];
+    if (pw) latest.pw = report(pw);
+    if (real) latest.nd = Object.assign(report(real), { depth: nd ? nd.snow_depth || 0 : latest.nd ? latest.nd.depth : null, field: true }); else if (nd) latest.nd = report(nd);
+    /* no answer: what was shown last stays, only the hour moves on */
+  }
   setScene();
 }
 setScene(); askWeather();
